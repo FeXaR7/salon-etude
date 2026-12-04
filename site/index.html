@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a84ff" />
+    <meta
+      name="description"
+      content="Salon d’étude : PyAcadémie et ExpAcadémie, tes espaces de révision."
+    />
+    <title>Salon d’étude</title>
+    <link rel="icon" href="icon.svg?v=1" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="salon.css?v=5" />
+    <script>
+      // Reprend la couleur, le thème et le réglage des animations choisis dans PyAcadémie.
+      try {
+        const s = JSON.parse(localStorage.getItem('pyacad-dev1')) || {},
+          r = document.documentElement;
+        if (s.ui?.accent) r.style.setProperty('--accent', s.ui.accent);
+        if (s.theme) r.dataset.theme = s.theme;
+        if (s.motion) r.dataset.motion = s.motion;
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <main>
+      <header class="top rise">
+        <div>
+          <p class="eyebrow" id="greet">Bienvenue</p>
+          <h1>Salon d’étude</h1>
+          <p class="muted">Choisis ton académie 100% vibe coder et lance ta séance.</p>
+        </div>
+        <div class="clock"><b id="time">--:--</b><span id="date"></span></div>
+      </header>
+
+      <section class="acads">
+        <a class="acad glass rise d1" href="pyacademie/">
+          <div class="acad-h">
+            <span class="app-icon py">Py</span>
+            <div>
+              <p class="eyebrow">Python · DEV1</p>
+              <h2>PyAcadémie</h2>
+              <p class="muted">Cours, flashcards, quiz, labo et examens blancs pratiques.</p>
+            </div>
+          </div>
+          <div class="stats" id="pyStats">
+            <div><b id="pyLvl">1</b><small>niveau</small></div>
+            <div><b id="pyStreak">0</b><small>🔥 jours d’affilée</small></div>
+            <div><b id="pyToday">0</b><small>XP aujourd’hui</small></div>
+          </div>
+          <span class="btn go">Entrer dans PyAcadémie →</span>
+        </a>
+
+        <a class="acad glass rise d2" href="expacademie/">
+          <div class="acad-h">
+            <span class="app-icon exp">Ex</span>
+            <div>
+              <p class="eyebrow">Systèmes d’exploitation · EXP1</p>
+              <h2>ExpAcadémie</h2>
+              <p class="muted">Cours, flashcards, quiz, commandes à taper et examen blanc.</p>
+            </div>
+          </div>
+          <div class="stats">
+            <div><b id="expLvl">1</b><small>niveau</small></div>
+            <div><b id="expStreak">0</b><small>🔥 jours d’affilée</small></div>
+            <div><b id="expToday">0</b><small>XP aujourd’hui</small></div>
+          </div>
+          <span class="btn go">Entrer dans ExpAcadémie →</span>
+        </a>
+      </section>
+
+      <section class="rank glass rise d3" id="rank">
+        <div class="rk-head">
+          <h2>🏆 Classement</h2>
+          <span class="chip"><i class="rk-dot"></i><span class="rk-online">…</span></span>
+        </div>
+        <div class="rk-bar">
+          <div class="rk-tabs">
+            <button data-t="py">🐍 PyAcadémie</button><button data-t="exp">🖥️ ExpAcadémie</button>
+          </div>
+          <input id="pseudo" maxlength="20" placeholder="Ton pseudo" aria-label="Ton pseudo" />
+        </div>
+        <p class="rk-hint muted">Choisis un pseudo pour apparaître au classement.</p>
+        <ol class="rk-list"></ol>
+      </section>
+
+      <div class="share glass rise d3" id="share" hidden>
+        <span class="ico">🌐</span>
+        <div>
+          <b>Lien public à partager</b>
+          <p class="muted"><a id="shareUrl" target="_blank" rel="noopener"></a></p>
+          <small class="muted"
+            >Actif tant que la fenêtre du serveur reste ouverte sur ton PC. Il change à chaque
+            lancement.</small
+          >
+        </div>
+        <button
+          class="btn"
+          id="shareBtn"
+          onclick="copyShare(this)"
+        >
+          Copier le lien
+        </button>
+      </div>
+
+      <div class="foot glass rise d4">
+        <span class="ico">💡</span>
+        <p id="tip"></p>
+      </div>
+    </main>
+    <script>
+      const TIPS = [
+        'Commence par ce qui te résiste le plus : c’est là que tu progresses le plus.',
+        'Une séance courte chaque jour vaut mieux qu’une longue séance la veille de l’examen.',
+        'Teste-toi avant de relire : le rappel actif fixe bien mieux les notions.',
+        'Range ton téléphone hors de vue pendant un bloc de travail.',
+        'Le sommeil consolide ce que tu as appris : ne le sacrifie pas.',
+      ];
+      const pad = n => String(n).padStart(2, '0');
+      const dkey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      function tick() {
+        const d = new Date(),
+          h = d.getHours();
+        document.getElementById('time').textContent = `${pad(h)}:${pad(d.getMinutes())}`;
+        document.getElementById('date').textContent = d.toLocaleDateString('fr-BE', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+        });
+        document.getElementById('greet').textContent =
+          h < 6 ? 'Bonne nuit' : h < 12 ? 'Bonjour' : h < 18 ? 'Bon après-midi' : 'Bonsoir';
+      }
+      tick();
+      setInterval(tick, 10000);
+      document.getElementById('tip').textContent = TIPS[new Date().getDate() % TIPS.length];
+      // Progression de chaque académie (même navigateur, même site)
+      function stats(key, pre) {
+        try {
+          const s = JSON.parse(localStorage.getItem(key)) || {},
+            days = new Set(s.days || []);
+          let n = 0;
+          const d = new Date();
+          if (!days.has(dkey(d))) d.setDate(d.getDate() - 1);
+          while (days.has(dkey(d))) {
+            n++;
+            d.setDate(d.getDate() - 1);
+          }
+          document.getElementById(pre + 'Lvl').textContent = Math.floor((s.xp || 0) / 100) + 1;
+          document.getElementById(pre + 'Streak').textContent = n;
+          document.getElementById(pre + 'Today').textContent =
+            (s.xpDay || {})[dkey(new Date())] || 0;
+        } catch {}
+      }
+      // Copie du lien public : presse-papier moderne, sinon méthode de secours
+      function copyShare(btn) {
+        const url = document.getElementById('shareUrl').textContent;
+        const done = ok => {
+          btn.textContent = ok ? 'Copié ✓' : 'Sélectionné : Ctrl + C';
+          setTimeout(() => (btn.textContent = 'Copier le lien'), 2000);
+        };
+        const fallback = () => {
+          const ta = document.createElement('textarea');
+          ta.value = url;
+          ta.style.cssText = 'position:fixed;opacity:0';
+          document.body.append(ta);
+          ta.select();
+          let ok = false;
+          try {
+            ok = document.execCommand('copy');
+          } catch {}
+          ta.remove();
+          if (!ok) getSelection().selectAllChildren(document.getElementById('shareUrl'));
+          done(ok);
+        };
+        if (navigator.clipboard && isSecureContext)
+          navigator.clipboard.writeText(url).then(() => done(true), fallback);
+        else fallback();
+      }
+      // Lien public Cloudflare : affiché seulement quand on ouvre le salon depuis le PC qui l'héberge
+      if (['localhost', '127.0.0.1'].includes(location.hostname)) {
+        const poll = () =>
+          fetch('/api/public')
+            .then(r => r.json())
+            .then(j => {
+              const box = document.getElementById('share');
+              if (j.url) {
+                const a = document.getElementById('shareUrl');
+                a.href = a.textContent = j.url;
+                box.hidden = false;
+              } else {
+                box.hidden = true;
+                setTimeout(poll, 4000);
+              }
+            })
+            .catch(() => {});
+        poll();
+      }
+      stats('pyacad-dev1', 'py');
+      stats('expacad-exp1', 'exp');
+    </script>
+    <script src="commun/rang.js?v=1"></script>
+  </body>
+</html>
