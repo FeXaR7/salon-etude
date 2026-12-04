@@ -1,0 +1,9 @@
+{
+  "name": "ExpAcadémie : réviser EXP1",
+  "short_name": "ExpAcadémie",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0c111d",
+  "theme_color": "#5e5ce6",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
