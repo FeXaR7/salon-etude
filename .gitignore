@@ -1,0 +1,12 @@
+# Données locales (pseudos du classement)
+classement.json
+
+# Secrets : ne jamais versionner de clé API
+.env
+*.key
+
+# Divers
+__pycache__/
+*.pyc
+Thumbs.db
+.DS_Store
