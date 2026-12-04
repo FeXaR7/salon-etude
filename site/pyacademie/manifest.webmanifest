@@ -1,0 +1,9 @@
+{
+  "name": "PyAcadémie : réviser DEV1",
+  "short_name": "PyAcadémie",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0c111d",
+  "theme_color": "#3776ab",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
