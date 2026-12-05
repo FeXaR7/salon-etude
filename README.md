@@ -25,11 +25,17 @@ et ouvre http://localhost:8300 dans ton navigateur.
 **Version complète** (classement en direct, lien à partager) :
 
 ```powershell
-pip install anthropic
 python server.py
 ```
 
-Ou double-clique sur `Lancer le salon.bat`.
+Ou double-clique sur `Lancer le salon.bat`. Aucune installation en plus n'est nécessaire.
+
+Le lien public à partager a besoin de [Node.js](https://nodejs.org) ; sans lui, le salon
+marche quand même sur http://localhost:8300. Pour lancer sans lien public :
+`python server.py --local`.
+
+Le Prof IA est optionnel : il n'apparaît que si le paquet `anthropic` est installé
+(`pip install anthropic`) et qu'une clé API est définie dans `ANTHROPIC_API_KEY`.
 
 ## Comment réviser efficacement avec le salon
 

@@ -16,11 +16,16 @@ import time
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
 
-import anthropic
+try:  # le Prof IA est optionnel : sans le paquet anthropic, le salon marche quand même
+    import anthropic
+except ImportError:
+    anthropic = None
 
 DIR = Path(__file__).parent
-SYSTEM = (DIR / "prompt.md").read_text(encoding="utf-8")
-client = anthropic.Anthropic()  # lit ANTHROPIC_API_KEY
+PROMPT = DIR / "prompt.md"
+SYSTEM = PROMPT.read_text(encoding="utf-8") if PROMPT.exists() else ""
+PROF = bool(anthropic and SYSTEM and os.environ.get("ANTHROPIC_API_KEY"))
+client = anthropic.Anthropic() if PROF else None  # lit ANTHROPIC_API_KEY
 public_url = None
 RANK_FILE = DIR / "classement.json"
 RANK = json.loads(RANK_FILE.read_text(encoding="utf-8")) if RANK_FILE.exists() else {}
@@ -73,7 +78,7 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == "/api/status":
-            return self.send_json({"prof": bool(os.environ.get("ANTHROPIC_API_KEY")) and not self.via_tunnel()})
+            return self.send_json({"prof": PROF and not self.via_tunnel()})
         if self.path == "/api/public":
             return self.send_json({"url": None if self.via_tunnel() else public_url})
         if self.path == "/api/rank":
@@ -88,7 +93,7 @@ class Handler(SimpleHTTPRequestHandler):
             except (ValueError, TypeError, AttributeError):
                 pass
             return self.send_json(rank_list())
-        if self.path != "/chat" or self.via_tunnel():
+        if self.path != "/chat" or self.via_tunnel() or not PROF:
             return self.send_error(404)
         messages = json.loads(self.rfile.read(int(self.headers["Content-Length"])))["messages"]
         self.send_response(200)
