@@ -4,7 +4,7 @@
   --accent2: color-mix(in oklab, var(--accent) 55%, #bf5af2);
   --bg: #f2f2f7;
   --text: #1c1c1e;
-  --muted: #6e6e73;
+  --muted: #5e5e63;
   --line: rgba(60, 60, 67, 0.13);
   --fill: rgba(118, 118, 128, 0.12);
   --glass: rgba(255, 255, 255, 0.62);

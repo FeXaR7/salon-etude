@@ -268,19 +268,35 @@ function countUp() {
     requestAnimationFrame(step);
   });
 }
+// En thème clair, assombrit la couleur d'accent jusqu'à un contraste lisible (WCAG AA) avec le blanc.
+function accentInk(hex) {
+  const lum = c => {
+    const v = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255).map(x => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+  };
+  const dark = document.documentElement.dataset.theme === 'dark' ||
+    (document.documentElement.dataset.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+  let rgb = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+  const toHex = a => '#' + a.map(x => Math.round(x).toString(16).padStart(2, '0')).join('');
+  if (dark || !/^#[0-9a-f]{6}$/i.test(hex)) return hex;
+  while (1.05 / (lum(toHex(rgb)) + 0.05) < 6 && rgb.some(x => x > 0)) rgb = rgb.map(x => x * 0.92);
+  return toHex(rgb);
+}
 function applyUI() {
   const u = S.ui,
     r = document.documentElement;
-  r.style.setProperty('--accent', u.accent);
-  const [R, G, B] = [1, 3, 5].map(i => parseInt(u.accent.slice(i, i + 2), 16) / 255);
+  applyTheme(); // d'abord le thème : la couleur d'accent en dépend
+  const ink = accentInk(u.accent);
+  r.style.setProperty('--accent', ink);
+  const [R, G, B] = [1, 3, 5].map(i => parseInt(ink.slice(i, i + 2), 16) / 255);
   r.style.setProperty('--on-accent', 0.2126 * R + 0.7152 * G + 0.0722 * B > 0.62 ? '#111' : '#fff');
   r.style.fontSize = u.size + 'px';
   r.dataset.wall = u.wall;
   r.toggleAttribute('data-solid', !!u.solid);
   document.querySelector('meta[name=theme-color]').content = u.accent;
-  applyTheme();
   applyMotion();
 }
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyUI());
 function setUI(k, v, el) {
   if (k === 'theme') S.theme = v;
   else if (k === 'motion') S.motion = v;
@@ -301,7 +317,7 @@ function toggleTheme() {
   const dark = S.theme ? S.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
   S.theme = dark ? 'light' : 'dark';
   save();
-  applyTheme();
+  applyUI();
 }
 function toggleMore() {
   $('#sheet').hidden = !$('#sheet').hidden;
@@ -548,7 +564,7 @@ function home() {
     ${stat('📚', `${Object.keys(S.read).length}/${MODULES.length}`, 'leçons terminées', '#/cours')}
     ${stat('⌨️', `${cmdOk()}/${cmdIds().length}`, 'commandes maîtrisées', '#/quiz/commandes')}
   </div>
-  <a class="card exam-promo" href="#/examens"><span class="mod-ico">📝</span><div><h3>Examens blancs EXP1</h3><p class="muted small">Théorie (13 questions en 40 minutes, dont l’examen de janvier 2025) et pratique de labo (/20, 1 heure, dans un vrai terminal).</p></div><span class="chip">${bestExam()}</span></a>
+  <a class="card exam-promo" href="#/examens"><span class="mod-ico">📝</span><div><h2 class="h3">Examens blancs EXP1</h2><p class="muted small">Théorie (13 questions en 40 minutes, dont l’examen de janvier 2025) et pratique de labo (/20, 1 heure, dans un vrai terminal).</p></div><span class="chip">${bestExam()}</span></a>
   <div class="card dev1-card"><div><p class="eyebrow muted">Cours EXP1</p><h3>🎯 Pièges des synthèses : ${fragOk()}/${fragIds().length}</h3>
     <span class="bar"><span style="width:${(fragOk() / fragIds().length) * 100}%"></span></span>
     <p class="muted small">Programme, organisation du cours et corrections de tes synthèses.</p></div>
@@ -582,7 +598,7 @@ const normCmd = v =>
     .trim();
 function planCard() {
   if (!S.examDate)
-    return `<div class="card plan"><div><p class="eyebrow muted">📅 Planning</p><h3>Quand a lieu ton examen ?</h3><p class="muted small">Indique la date : le site te propose un plan de révision jusqu’au jour J.</p></div><input type="date" aria-label="Date de l’examen" onchange="S.examDate=this.value;save();render()"></div>`;
+    return `<div class="card plan"><div><p class="eyebrow muted">📅 Planning</p><h2 class="h3">Quand a lieu ton examen ?</h2><p class="muted small">Indique la date : le site te propose un plan de révision jusqu’au jour J.</p></div><input type="date" aria-label="Date de l’examen" onchange="S.examDate=this.value;save();render()"></div>`;
   const j = Math.round((new Date(S.examDate + 'T00:00') - new Date(today() + 'T00:00')) / 864e5);
   if (j < 0) return '';
   const left = MODULES.filter(m => !S.read[m.id]).length,

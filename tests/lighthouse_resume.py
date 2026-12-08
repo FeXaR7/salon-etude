@@ -5,7 +5,8 @@ import sys
 print("| Page | Performance | Accessibilité | Bonnes pratiques |\n|---|---|---|---|")
 details = []
 for path in sys.argv[1:]:
-    r = json.load(open(path, encoding="utf-8"))
+    with open(path, encoding="utf-8") as fh:
+        r = json.load(fh)
     s = {k: round((c["score"] or 0) * 100) for k, c in r["categories"].items()}
     print(f"| {r['finalDisplayedUrl']} | {s['performance']} | {s['accessibility']} | {s['best-practices']} |")
     for ref in r["categories"]["accessibility"]["auditRefs"] + r["categories"]["best-practices"]["auditRefs"]:

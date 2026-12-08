@@ -7,7 +7,7 @@
   --tint: color-mix(in srgb, var(--accent) 14%, transparent);
   --bg: #f2f2f7;
   --text: #1c1c1e;
-  --muted: #6e6e73;
+  --muted: #5e5e63;
   --line: rgba(60, 60, 67, 0.13);
   --fill: rgba(118, 118, 128, 0.12);
   --glass: rgba(255, 255, 255, 0.62);
@@ -164,7 +164,8 @@ h2 {
   letter-spacing: -0.015em;
 }
 
-h3 {
+h3,
+h2.h3 {
   font-size: 1.07rem;
   margin: 4px 0;
   font-weight: 700;
