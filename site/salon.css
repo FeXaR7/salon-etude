@@ -534,6 +534,10 @@ a.acad:hover .app-icon {
   animation: rise 0.35s ease-out;
 }
 
+.rk-list li.muted {
+  animation: none;
+}
+
 .rk-list li.me {
   background: color-mix(in srgb, var(--accent) 14%, transparent);
   border-radius: 12px;

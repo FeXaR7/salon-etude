@@ -555,7 +555,7 @@ function home() {
     <div class="hero-side"><div class="goal"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" class="gbg"/><circle cx="50" cy="50" r="42" class="gfg" style="stroke-dashoffset:${264 * (1 - Math.min(1, (S.xpDay[today()] || 0) / S.ui.goal))}"/></svg>
       <span><b data-count="${S.xpDay[today()] || 0}">${S.xpDay[today()] || 0}</b><small>/ ${S.ui.goal} XP</small></span></div><small>Objectif du jour · 🔥 ${st} j</small></div>
   </section>
-  <div class="card next"><div><p class="eyebrow muted">Ta prochaine étape</p><h3>${n.t}</h3><p class="muted">${n.d}</p></div><a class="btn" href="${n.h}">${n.b} →</a></div>
+  <div class="card next"><div><p class="eyebrow muted">Ta prochaine étape</p><h2 class="h3">${n.t}</h2><p class="muted">${n.d}</p></div><a class="btn" href="${n.h}">${n.b} →</a></div>
   ${planCard()}
   ${pomoCard()}
   <div class="stats">
@@ -565,7 +565,7 @@ function home() {
     ${stat('⌨️', `${cmdOk()}/${cmdIds().length}`, 'commandes maîtrisées', '#/quiz/commandes')}
   </div>
   <a class="card exam-promo" href="#/examens"><span class="mod-ico">📝</span><div><h2 class="h3">Examens blancs EXP1</h2><p class="muted small">Théorie (13 questions en 40 minutes, dont l’examen de janvier 2025) et pratique de labo (/20, 1 heure, dans un vrai terminal).</p></div><span class="chip">${bestExam()}</span></a>
-  <div class="card dev1-card"><div><p class="eyebrow muted">Cours EXP1</p><h3>🎯 Pièges des synthèses : ${fragOk()}/${fragIds().length}</h3>
+  <div class="card dev1-card"><div><p class="eyebrow muted">Cours EXP1</p><h2 class="h3">🎯 Pièges des synthèses : ${fragOk()}/${fragIds().length}</h2>
     <span class="bar"><span style="width:${(fragOk() / fragIds().length) * 100}%"></span></span>
     <p class="muted small">Programme, organisation du cours et corrections de tes synthèses.</p></div>
     <div class="row"><a class="btn ghost" href="#/quiz/fragiles">Quiz des pièges</a><a class="btn ghost" href="#/programme">Programme EXP1</a></div></div>
@@ -1176,7 +1176,7 @@ function pomoCard() {
   return `<div class="card pomo${T.run ? ' running' : ''}" id="pomo">
     <div class="ring"><svg viewBox="0 0 240 240"><circle cx="120" cy="120" r="108" class="rbg"/><circle cx="120" cy="120" r="108" class="rfg" id="rfg"/></svg>
       <div class="rtime"><span id="ptime">${fmt(T.left)}</span><small id="pmode">${PL[T.mode]}</small></div></div>
-    <div><p class="eyebrow muted">⏱️ Pomodoro</p><h3>Un bloc de concentration, puis une vraie pause</h3>
+    <div><p class="eyebrow muted">⏱️ Pomodoro</p><h2 class="h3">Un bloc de concentration, puis une vraie pause</h2>
       <div class="pmodes">${Object.keys(PL)
         .map(
           k =>
