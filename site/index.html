@@ -16,7 +16,7 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="salon.css?v=5" />
+    <link rel="stylesheet" href="salon.css?v=6" />
     <script>
       // Reprend la couleur, le thème et le réglage des animations choisis dans PyAcadémie.
       try {
@@ -84,7 +84,7 @@
           <div class="rk-tabs">
             <button data-t="py">🐍 PyAcadémie</button><button data-t="exp">🖥️ ExpAcadémie</button>
           </div>
-          <input id="pseudo" maxlength="20" placeholder="Ton pseudo" aria-label="Ton pseudo" />
+          <input id="pseudo" maxlength="20" placeholder="Ton pseudo" aria-label="Ton pseudo (vide-le pour quitter le classement)" title="Vide ce champ pour quitter le classement" />
         </div>
         <p class="rk-hint muted">Choisis un pseudo pour apparaître au classement.</p>
         <ol class="rk-list"></ol>
@@ -112,6 +112,10 @@
       <div class="foot glass rise d4">
         <span class="ico">💡</span>
         <p id="tip"></p>
+        <p class="foot-links muted">
+          🔒 Aucun cookie, ta progression reste dans ton navigateur ·
+          <a href="confidentialite.html">Confidentialité</a>
+        </p>
       </div>
     </main>
     <script>

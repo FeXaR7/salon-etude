@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Quelles données le Salon d’étude utilise, et comment les effacer." />
+    <meta name="robots" content="noindex" />
+    <title>Confidentialité · Salon d’étude</title>
+    <link rel="icon" href="icon.svg?v=1" type="image/svg+xml" />
+    <link rel="stylesheet" href="salon.css?v=6" />
+  </head>
+  <body>
+    <main class="legal">
+      <p><a href="./">‹ Retour au Salon d’étude</a></p>
+      <h1>Confidentialité</h1>
+      <p class="muted">Dernière mise à jour : décembre 2026.</p>
+
+      <section class="glass">
+        <h2>En bref</h2>
+        <ul>
+          <li>Aucun compte, aucune publicité, aucun outil de statistiques, <b>aucun cookie</b>.</li>
+          <li>Ta progression reste <b>dans ton navigateur</b>.</li>
+          <li>Seuls ton pseudo et ton XP sont envoyés, et seulement si tu rejoins le classement.</li>
+        </ul>
+      </section>
+
+      <section class="glass">
+        <h2>Qui est responsable ?</h2>
+        <p>
+          Le Salon d’étude est un projet étudiant, gratuit et non commercial. Les données du
+          classement sont gardées sur l’ordinateur de la personne qui t’a partagé le lien : c’est
+          elle qu’il faut contacter pour toute question.
+        </p>
+      </section>
+
+      <section class="glass">
+        <h2>Quelles données, pourquoi, combien de temps ?</h2>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Donnée</th>
+              <th scope="col">Où</th>
+              <th scope="col">Pourquoi</th>
+              <th scope="col">Durée</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Progression (XP, leçons, flashcards, réglages)</td>
+              <td>Ton navigateur (stockage local)</td>
+              <td>Faire fonctionner le site : c’est toi qui le demandes en l’utilisant.</td>
+              <td>Jusqu’à ce que tu l’effaces.</td>
+            </tr>
+            <tr>
+              <td>Pseudo, XP des deux académies, identifiant au hasard</td>
+              <td>Serveur du salon (<code>classement.json</code>)</td>
+              <td>Afficher le classement. Base légale : ton consentement (tu choisis un pseudo).</td>
+              <td>Jusqu’à ce que tu vides ton pseudo.</td>
+            </tr>
+            <tr>
+              <td>Adresse IP</td>
+              <td>Mémoire du serveur (jamais écrite sur disque)</td>
+              <td>Limiter les abus (trop de requêtes).</td>
+              <td>1 minute.</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          Choisis un pseudo qui ne permet pas de t’identifier : pas ton nom complet ni ton
+          matricule.
+        </p>
+      </section>
+
+      <section class="glass">
+        <h2>Services extérieurs</h2>
+        <p>Pour fonctionner, le site charge des fichiers depuis :</p>
+        <ul>
+          <li>
+            <b>Google Fonts</b> (polices d’écriture) : Google reçoit ton adresse IP. Les polices
+            ne déposent pas de cookie.
+          </li>
+          <li>
+            <b>jsDelivr</b> : l’outil qui exécute le Python dans ton navigateur (Pyodide) et
+            l’affichage du texte du Prof IA.
+          </li>
+          <li>
+            <b>Cloudflare</b>, seulement si tu passes par le lien public
+            <code>trycloudflare.com</code> : il transmet les pages entre toi et le serveur.
+          </li>
+        </ul>
+      </section>
+
+      <section class="glass">
+        <h2>Tes droits</h2>
+        <p>
+          Tu peux voir, corriger ou effacer tes données à tout moment. Tu n’as besoin de demander
+          à personne :
+        </p>
+        <ul>
+          <li><b>Classement</b> : vide ton pseudo sur l’accueil, et ton entrée est supprimée.</li>
+          <li>
+            <b>Progression</b> : dans une académie, va dans Réglages pour l’exporter ou
+            l’effacer, ou efface les données du site dans ton navigateur.
+          </li>
+        </ul>
+        <p>
+          En cas de problème, tu peux aussi contacter l’autorité de protection des données de ton
+          pays (en Belgique : l’Autorité de protection des données, en France : la CNIL).
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

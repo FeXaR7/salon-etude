@@ -56,3 +56,21 @@ site/
   expacademie/            l'académie Linux
 server.py                 petit serveur local (classement, lien public)
 ```
+
+## Sécurité et vie privée
+
+- Le serveur n'écoute que sur ton PC (`127.0.0.1`) et ne donne accès qu'au dossier `site/`.
+- En-têtes de sécurité sur chaque page (CSP, anti-clickjacking, HSTS via le lien public…),
+  pages d'erreur sans détail technique, pas de liste des fichiers.
+- Classement : données vérifiées côté serveur, limite de requêtes par minute ; vider son
+  pseudo efface son entrée.
+- Aucun cookie, aucun outil de statistiques. Détails dans
+  [la page Confidentialité](site/confidentialite.html).
+
+## Tests
+
+```powershell
+python -m unittest discover tests -v
+```
+
+
