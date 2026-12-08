@@ -643,3 +643,9 @@ a.acad[href^="expacademie"] .go {
 .foot-links a {
   color: inherit;
 }
+
+/* focus visible au clavier (accessibilité) */
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}

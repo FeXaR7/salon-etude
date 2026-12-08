@@ -4,6 +4,7 @@ Installation : pip install playwright && python -m playwright install chromium
 Sans Playwright, ces tests sont simplement ignorés.
 """
 import os
+import re
 import sys
 import tempfile
 import threading
@@ -84,6 +85,32 @@ class Parcours(unittest.TestCase):
         p.fill("#termIn", "echo bonjour")
         p.press("#termIn", "Enter")
         expect(p.locator("#termOut")).to_contain_text("bonjour")
+
+    def test_navigation_au_clavier(self):
+        """On atteint PyAcadémie avec Tab, le focus est visible, et Entrée ouvre l'académie."""
+        p = self.page
+        p.goto(self.url)
+        for _ in range(40):
+            p.keyboard.press("Tab")
+            if p.evaluate("document.activeElement.matches('a[href^=\"pyacademie\"]')"):
+                break
+        else:
+            self.fail("lien vers PyAcadémie inatteignable au clavier")
+        outline = p.evaluate("getComputedStyle(document.activeElement).outlineStyle")
+        self.assertNotEqual(outline, "none", "focus invisible")
+        p.keyboard.press("Enter")
+        expect(p).to_have_url(re.compile(r"/pyacademie/"), timeout=10_000)
+
+    def test_zoom_200_pourcent(self):
+        """Zoom à 200 % (= fenêtre de 640 px) : pas de défilement horizontal, titre visible."""
+        p = self.page
+        p.set_viewport_size({"width": 640, "height": 400})
+        for path in ("/", "/pyacademie/", "/expacademie/", "/confidentialite.html"):
+            p.goto(self.url + path)
+            p.wait_for_timeout(500)
+            expect(p.locator("h1").first).to_be_visible()
+            overflow = p.evaluate("document.documentElement.scrollWidth - innerWidth")
+            self.assertLessEqual(overflow, 1, f"défilement horizontal sur {path}")
 
 
 if __name__ == "__main__":
