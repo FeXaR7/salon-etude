@@ -1,12 +1,55 @@
-# Lance les tests du serveur à chaque envoi sur GitHub.
+# Vérifications lancées par GitHub à chaque envoi : lint, audit, tests, tests navigateur, Lighthouse.
 name: Tests
 on: [push, pull_request]
+permissions:
+  contents: read
+
 jobs:
-  tests:
+  qualite:
+    name: Lint, audit et tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m unittest discover tests -v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Installer les outils
+        run: pip install ruff pip-audit playwright && python -m playwright install --with-deps chromium
+      - name: Lint Python (ruff)
+        run: ruff check server.py tests
+      - name: Lint JavaScript (syntaxe)
+        run: for f in $(find site -name '*.js'); do node --check "$f" || exit 1; done
+      - name: Audit des dépendances (Prof IA)
+        run: pip-audit -r requirements-prof.txt
+      - name: Tests (serveur + navigateur)
+        run: python -m unittest discover tests -v
+
+  lighthouse:
+    name: Lighthouse (mobile)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Mesurer les pages
+        run: |
+          python server.py 8300 --local &
+          sleep 2
+          for p in "" pyacademie/ expacademie/ confidentialite.html; do
+            n=$(echo "${p:-accueil}" | tr -c 'a-z\n' '-')
+            npx --yes lighthouse@12 "http://localhost:8300/$p" --quiet --chrome-flags="--headless=new --no-sandbox" \
+              --only-categories=performance,accessibility,best-practices --output=json --output-path="lh-$n.json"
+          done
+      - name: Résumé des scores
+        run: python tests/lighthouse_resume.py lh-*.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse
+          path: lh-*.json

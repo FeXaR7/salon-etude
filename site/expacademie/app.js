@@ -347,6 +347,8 @@ function getPy() {
   return (pyP ||= new Promise((res, rej) => {
     const s = document.createElement('script');
     s.src = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';
+    s.integrity = 'sha384-i3R37b3tF+HWudsUf1VSEOY2YxwSNMqY8DQa9Z0O3xh+NkJ9o+yjcGyIi5huj+nB'; // refuse un fichier modifié sur le CDN
+    s.crossOrigin = 'anonymous';
     s.onload = () =>
       loadPyodide().then(py => {
         py.runPython('import builtins\nbuiltins._vrai_input = builtins.input'); // les tests remplacent input()

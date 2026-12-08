@@ -75,4 +75,5 @@ python -m unittest discover tests -v
 
 
 
-Ils sont aussi lancés automatiquement sur GitHub à chaque envoi (onglet **Actions**).
+Ils sont aussi lancés automatiquement sur GitHub à chaque envoi (onglet **Actions**), avec
+le lint, l’audit des dépendances, les tests dans un vrai navigateur et une mesure Lighthouse.

@@ -1,0 +1,90 @@
+"""Tests de bout en bout dans un vrai navigateur (Playwright).
+
+Installation : pip install playwright && python -m playwright install chromium
+Sans Playwright, ces tests sont simplement ignorés.
+"""
+import os
+import sys
+import tempfile
+import threading
+import unittest
+from http.server import ThreadingHTTPServer
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+os.environ.pop("ANTHROPIC_API_KEY", None)
+import server  # noqa: E402
+
+try:
+    from playwright.sync_api import sync_playwright, expect
+except ImportError:
+    sync_playwright = None
+
+
+@unittest.skipIf(sync_playwright is None, "Playwright n'est pas installé")
+class Parcours(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        server.RANK_FILE = Path(cls.tmp.name) / "classement.json"
+        cls.httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
+        cls.url = f"http://localhost:{cls.httpd.server_port}"
+        threading.Thread(target=cls.httpd.serve_forever, daemon=True).start()
+        cls.pw = sync_playwright().start()
+        cls.browser = cls.pw.chromium.launch()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close()
+        cls.pw.stop()
+        cls.httpd.shutdown()
+        cls.httpd.server_close()
+        cls.tmp.cleanup()
+
+    def setUp(self):
+        self.page = self.browser.new_page()
+        self.errors = []
+        self.page.on("console", lambda m: m.type == "error" and self.errors.append(m.text))
+        self.page.on("pageerror", lambda e: self.errors.append(str(e)))
+
+    def tearDown(self):
+        self.page.close()
+        # aucune erreur JavaScript ni blocage par la politique de sécurité (CSP, SRI)
+        self.assertEqual(self.errors, [])
+
+    def test_accueil_et_mentions(self):
+        p = self.page
+        p.goto(self.url)
+        expect(p.get_by_role("heading", name="Salon d’étude")).to_be_visible()
+        p.get_by_role("link", name="Mentions légales et confidentialité").click()
+        expect(p.get_by_role("heading", name="Mentions légales", exact=True)).to_be_visible()
+
+    def test_classement_en_direct(self):
+        p = self.page
+        p.goto(self.url)
+        p.evaluate("localStorage.setItem('pyacad-dev1', JSON.stringify({xp: 150}))")
+        p.reload()
+        p.fill("#pseudo", "Testeur")
+        p.press("#pseudo", "Tab")
+        expect(p.locator(".rk-list")).to_contain_text("Testeur", timeout=10_000)
+
+    def test_python_dans_le_navigateur(self):
+        p = self.page
+        p.goto(self.url + "/pyacademie/#/labo/libre")
+        p.fill("#ed", "print(6 * 7)")
+        p.press("#ed", "Control+Enter")
+        expect(p.locator("#console")).to_contain_text("42", timeout=120_000)
+
+    def test_terminal_linux(self):
+        p = self.page
+        p.goto(self.url + "/expacademie/#/labo/libre")
+        p.fill("#termIn", "ec")
+        p.press("#termIn", "Tab")
+        expect(p.locator("#termIn")).to_have_value("echo ")
+        p.fill("#termIn", "echo bonjour")
+        p.press("#termIn", "Enter")
+        expect(p.locator("#termOut")).to_contain_text("bonjour")
+
+
+if __name__ == "__main__":
+    unittest.main()

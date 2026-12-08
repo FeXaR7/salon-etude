@@ -54,7 +54,10 @@ def rank_update(d):
         return
     name = re.sub(r"[\x00-\x1f\x7f]", "", str(d.get("name", "")))
     name = re.sub(r"\s+", " ", name).strip()[:20]
-    xp = lambda k: max(0, min(10**6, int(d.get(k) or 0)))
+
+    def xp(k):
+        return max(0, min(10**6, int(d.get(k) or 0)))
+
     with rank_lock:
         SEEN[uid] = time.time()
         if not name:
@@ -89,8 +92,8 @@ def too_many(ip, limit):
 CSP = "; ".join([
     "default-src 'self'",
     "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net",
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "font-src 'self' https://fonts.gstatic.com",
+    "style-src 'self' 'unsafe-inline'",
+    "font-src 'self'",
     "img-src 'self' data: blob:",
     "connect-src 'self' https://cdn.jsdelivr.net",
     "worker-src 'self' blob:",
@@ -123,6 +126,9 @@ class Handler(SimpleHTTPRequestHandler):
     sys_version = ""
     error_message_format = ERROR_PAGE
     error_content_type = "text/html; charset=utf-8"
+    extensions_map = {**SimpleHTTPRequestHandler.extensions_map,
+                      ".woff2": "font/woff2", ".webmanifest": "application/manifest+json",
+                      ".js": "text/javascript", ".svg": "image/svg+xml"}
 
     def __init__(self, *a, **kw):
         super().__init__(*a, directory=str(DIR / "site"), **kw)
@@ -198,7 +204,16 @@ class Handler(SimpleHTTPRequestHandler):
             raise ValueError("taille invalide")
         return json.loads(self.rfile.read(n))
 
+    def same_origin(self):
+        """Anti-CSRF : un autre site ne peut pas envoyer de requête POST à la place de l'élève."""
+        origin = self.headers.get("Origin")
+        if origin is None:  # pas un navigateur (ou requête de même origine ancienne)
+            return self.headers.get("Sec-Fetch-Site") in (None, "same-origin", "none")
+        return origin.split("://", 1)[-1] == self.headers.get("Host", "") or origin == public_url
+
     def do_POST(self):
+        if not self.same_origin():
+            return self.send_error(403)
         if self.path == "/api/rank":
             if too_many(self.client_ip(), 30):
                 return self.send_error(429)

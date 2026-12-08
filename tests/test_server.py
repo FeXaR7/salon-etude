@@ -43,9 +43,9 @@ class Base(unittest.TestCase):
         r = urllib.request.Request(self.url + path, data=body, headers=headers or {})
         try:
             with urllib.request.urlopen(r) as res:
-                return res.status, dict(res.headers), res.read()
+                return res.status, res.headers, res.read()
         except urllib.error.HTTPError as e:
-            return e.code, dict(e.headers), e.read()
+            return e.code, e.headers, e.read()
 
 
 class RankTests(Base):
@@ -89,6 +89,11 @@ class HttpTests(Base):
         self.assertTrue(gzip.decompress(body))
         self.assertEqual(self.req("/", headers={"Accept-Encoding": "gzip"})[1]["Cache-Control"], "no-cache")
 
+    def test_fonts_are_local(self):
+        code, h, _ = self.req("/commun/polices/inter-latin.woff2")
+        self.assertEqual((code, h["Content-Type"]), (200, "font/woff2"))
+        self.assertNotIn("googleapis", h["Content-Security-Policy"])
+
     def test_no_directory_listing_and_generic_errors(self):
         code, _, body = self.req("/commun/")
         self.assertEqual(code, 404)
@@ -107,6 +112,13 @@ class HttpTests(Base):
         with self.assertRaises(urllib.error.HTTPError) as e:
             urllib.request.urlopen(r)
         self.assertEqual(e.exception.code, 400)
+
+    def test_csrf_other_site_refused(self):
+        code = self.req("/api/rank", {"id": ID, "name": "Pirate"}, {"Origin": "https://mechant.example"})[0]
+        self.assertEqual(code, 403)
+        self.assertNotIn(ID, server.RANK)
+        ok = self.req("/api/rank", {"id": ID, "name": "Moi"}, {"Origin": self.url})[0]
+        self.assertEqual(ok, 200)
 
     def test_rate_limit(self):
         codes = [self.req("/api/rank", {"id": ID, "name": "A"})[0] for _ in range(35)]

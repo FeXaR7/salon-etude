@@ -3,19 +3,44 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Quelles données le Salon d’étude utilise, et comment les effacer." />
+    <meta name="description" content="Mentions légales du Salon d’étude, données utilisées et comment les effacer." />
     <meta name="robots" content="noindex" />
-    <title>Confidentialité · Salon d’étude</title>
+    <title>Mentions légales et confidentialité · Salon d’étude</title>
     <link rel="icon" href="icon.svg?v=1" type="image/svg+xml" />
+    <link rel="stylesheet" href="commun/polices.css?v=1" />
     <link rel="stylesheet" href="salon.css?v=6" />
   </head>
   <body>
     <main class="legal">
       <p><a href="./">‹ Retour au Salon d’étude</a></p>
-      <h1>Confidentialité</h1>
+      <h1>Mentions légales et confidentialité</h1>
       <p class="muted">Dernière mise à jour : décembre 2026.</p>
 
-      <section class="glass">
+      <section class="glass" id="mentions">
+        <h2>Mentions légales</h2>
+        <ul>
+          <li>
+            <b>Éditeur</b> : projet étudiant personnel, gratuit et non commercial, publié sous le
+            pseudo <b>FeXaR7</b>. Code source :
+            <a href="https://github.com/FeXaR7/salon-etude">github.com/FeXaR7/salon-etude</a>
+            (contact : ouvrir une « issue » sur cette page).
+          </li>
+          <li>
+            <b>Hébergement</b> : chaque copie du salon tourne sur l’ordinateur de la personne qui la
+            lance. Le lien public temporaire passe par Cloudflare, Inc. (San Francisco, États-Unis).
+          </li>
+          <li>
+            <b>Contenu</b> : fiches de révision écrites pour s’entraîner. Le projet n’est pas affilié
+            à une école : en cas de doute, ton cours officiel fait foi.
+          </li>
+          <li>
+            <b>Logiciels tiers</b> : polices Inter et JetBrains Mono (SIL Open Font License),
+            Pyodide (Mozilla Public License 2.0), marked (licence MIT).
+          </li>
+        </ul>
+      </section>
+
+      <section class="glass" id="confidentialite">
         <h2>En bref</h2>
         <ul>
           <li>Aucun compte, aucune publicité, aucun outil de statistiques, <b>aucun cookie</b>.</li>
@@ -73,12 +98,11 @@
 
       <section class="glass">
         <h2>Services extérieurs</h2>
-        <p>Pour fonctionner, le site charge des fichiers depuis :</p>
+        <p>
+          Les polices sont hébergées dans le projet : aucune requête n’est faite à Google. Pour
+          fonctionner, le site charge seulement des fichiers depuis :
+        </p>
         <ul>
-          <li>
-            <b>Google Fonts</b> (polices d’écriture) : Google reçoit ton adresse IP. Les polices
-            ne déposent pas de cookie.
-          </li>
           <li>
             <b>jsDelivr</b> : l’outil qui exécute le Python dans ton navigateur (Pyodide) et
             l’affichage du texte du Prof IA.
