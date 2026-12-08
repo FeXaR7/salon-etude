@@ -74,3 +74,5 @@ python -m unittest discover tests -v
 ```
 
 
+
+Ils sont aussi lancés automatiquement sur GitHub à chaque envoi (onglet **Actions**).
