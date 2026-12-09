@@ -25,7 +25,7 @@ Racine : le dossier cloné `salon-etude\` (chemins ci-dessous relatifs).
 | `site\pyacademie\app.js`, `site\expacademie\app.js` (+ `index.html`) | Les deux académies (SPA avec routage par hash). |
 | `site\expacademie\labo.js` | Terminal simulé et ses raccourcis. |
 | `site\commun\lecon.js`, `lecon.css` | Moteur partagé (`codeKeys`, `lessonNextBtn`, `KBD_HELP`). |
-| `sitemmunang.js` | Classement partagé + bandeau « C'est à MC de gérer, mon bro. » si `/api/status` ne répond plus (vérif toutes les 5 s). Chargé par les 3 pages (`?v=3`). |
+| `site\communang.js` | Classement partagé + bandeau « C'est à MC de gérer, mon bro. » si `/api/status` ne répond plus (vérif toutes les 5 s). Chargé par les 3 pages (`?v=3`). |
 | `site\commun\polices.css`, `polices\*.woff2` | Polices hébergées localement (aucune requête vers Google). |
 | `site\confidentialite.html` | Mentions légales et politique de confidentialité. |
 | `site\robots.txt` | Interdit l'indexation. |
