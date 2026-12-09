@@ -458,7 +458,8 @@ function toLab(i) {
 }
 
 // ---------- routeur ----------
-const VIEWS = { home, dev1, cours, cartes, quiz, labo, examen, erreurs, prof, reglages };
+const methodes = () => methodesView({ cartes: '#/cartes', quiz: '#/quiz', examen: '#/examen', erreurs: '#/quiz/erreurs', labo: '#/labo' });
+const VIEWS = { home, dev1, cours, cartes, quiz, labo, examen, erreurs, prof, reglages, methodes };
 function render() {
   const [r, arg] = location.hash.replace(/^#\/?/, '').split('/');
   const name = VIEWS[r] ? r : 'home';
@@ -476,7 +477,7 @@ function render() {
     .forEach(a => a.classList.toggle('on', a.dataset.r === name));
   $('.more').classList.toggle(
     'on',
-    ['dev1', 'labo', 'examen', 'erreurs', 'prof', 'reglages'].includes(name),
+    ['dev1', 'labo', 'examen', 'erreurs', 'prof', 'reglages', 'methodes'].includes(name),
   );
   document.body.dataset.route = name;
   if (name !== 'examen') ED = ED === 'exam' ? null : ED;
