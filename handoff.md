@@ -3,9 +3,9 @@
 ## 1. Objectif
 Le Salon d'étude est un site statique qui regroupe un hub, PyAcadémie et ExpAcadémie. Il est servi par `server.py` et doit respecter « le plus possible » le prompt qualité (sécurité, RGPD, accessibilité, performance, SEO, CI). « Terminé » veut dire : CI verte sur `main`, cases applicables cochées dans `CHECKLIST.md`, et aucun serveur local laissé ouvert.
 
-## 2. État actuel (dernière action : 2026-12-09 01:40 +01:00, commit `f8d26a5`)
+## 2. État actuel (dernière action : 2026-12-10 00:08 +01:00, commit `e4e3bf6`)
 - **Fonctionne :**
-  - CI GitHub Actions verte sur `f8d26a5` (lint ruff, `node --check`, pip-audit, 20 tests unittest + Playwright, Lighthouse avec accessibilité à 100) ;
+  - CI GitHub Actions verte sur `f8d26a5` ; CI de `e4e3bf6` en cours à l’écriture, à vérifier avec `gh run list` (lint ruff, `node --check`, pip-audit, 20 tests unittest + Playwright, Lighthouse avec accessibilité à 100) ;
   - `main` est synchronisé avec `origin/main` ;
   - aucun processus n'écoute sur les ports 8300 ni 8301.
 - **Partiel, assumé :**
@@ -26,6 +26,7 @@ Racine : le dossier cloné `salon-etude\` (chemins ci-dessous relatifs).
 | `site\expacademie\labo.js` | Terminal simulé et ses raccourcis. |
 | `site\commun\lecon.js`, `lecon.css` | Moteur partagé (`codeKeys`, `lessonNextBtn`, `KBD_HELP`). |
 | `site\commun\rang.js` | Classement partagé + bandeau « C'est à MC de gérer, mon bro. » si `/api/status` ne répond plus (vérif toutes les 5 s). Chargé par les 3 pages (`?v=3`). |
+| `site\commun\methodes.js` | Page « Méthodes d’étude » (`#/methodes`) des deux académies : 100 méthodes en 7 catégories, recherche, tirage au hasard, liens vers cartes/quiz/examens. Textes reformulés à partir d’un guide PDF de l’utilisateur. |
 | `site\commun\polices.css`, `polices\*.woff2` | Polices hébergées localement (aucune requête vers Google). |
 | `site\confidentialite.html` | Mentions légales et politique de confidentialité. |
 | `site\robots.txt` | Interdit l'indexation. |
@@ -39,9 +40,9 @@ Racine : le dossier cloné `salon-etude\` (chemins ci-dessous relatifs).
 | `classement.json` | Données locales des pseudos. **Ignoré par git**, ne jamais le versionner. |
 
 ## 4. Changements effectués
-L'historique complet se lit avec `git log --oneline`. Référence : `f8d26a5`. Pour voir tout le travail qualité :
+L'historique complet se lit avec `git log --oneline`. Référence : `e4e3bf6`. Pour voir tout le travail qualité :
 ```powershell
-git diff 1d3c9a7~1 f8d26a5 --stat
+git diff 1d3c9a7~1 e4e3bf6 --stat
 ```
 - `1d3c9a7` : en-têtes de sécurité, limitation de débit, contrôle CSRF par Origin, page d'erreur générique, pas de listing de dossiers, page Confidentialité.
 - `abd810e` : CI GitHub Actions.
@@ -52,6 +53,8 @@ git diff 1d3c9a7~1 f8d26a5 --stat
 - `6ef9ba9` : l'horloge du hub se recale à chaque minute (et sur `visibilitychange` / `focus`) ; pied de page « Confidentialité · … » sur chaque page.
 - `48daa06` : ajout de ce `handoff.md` (anonymisé).
 - `f8d26a5` : bandeau serveur coupé dans `rang.js` ; version du script passée à `v=3` dans les 3 `index.html`. Limite : invisible pour qui ouvre le lien quand le serveur est déjà éteint (page Cloudflare).
+- `48daa06`…`55f46fc` : mises à jour de ce fichier.
+- `e4e3bf6` : `methodes.js` + route `methodes` dans `VIEWS` des deux `app.js`, lien dans le dock et le menu Plus, `app.js?v=` incrémenté. Les routes de l’examen diffèrent : `#/examen` (Py) / `#/examens` (Exp).
 
 ## 5. Tentatives échouées (ne pas refaire)
 - **`import anthropic` au démarrage du serveur :** il prenait plus de 15 s et faisait planter le lancement chez un ami (« anthropic » manquant). L'import n'a lieu que si une clé est définie.
