@@ -1,0 +1,100 @@
+# Handoff — Salon d'étude
+
+## 1. Objectif
+Le Salon d'étude est un site statique qui regroupe un hub, PyAcadémie et ExpAcadémie. Il est servi par `server.py` et doit respecter « le plus possible » le prompt qualité (sécurité, RGPD, accessibilité, performance, SEO, CI). « Terminé » veut dire : CI verte sur `main`, cases applicables cochées dans `CHECKLIST.md`, et aucun serveur local laissé ouvert.
+
+## 2. État actuel (dernière action : 2026-12-09 01:10 +01:00, commit `6ef9ba9`)
+- **Fonctionne :**
+  - CI GitHub Actions verte sur `6ef9ba9` (lint ruff, `node --check`, pip-audit, 20 tests unittest + Playwright, Lighthouse avec accessibilité à 100) ;
+  - `main` est synchronisé avec `origin/main` ;
+  - aucun processus n'écoute sur les ports 8300 ni 8301.
+- **Partiel, assumé :**
+  - la CSP garde `'unsafe-inline'`, car le JS et les gestionnaires `onclick` sont inline ;
+  - le CSS et le JS ne sont pas minifiés.
+- **Non applicable :** CGV, bannière cookies (il n'y a aucun cookie), comptes, sitemap / Open Graph (`robots.txt` = Disallow), préproduction.
+- **Cassé :** rien de connu.
+
+## 3. Fichiers concernés
+Racine : le dossier cloné `salon-etude\` (chemins ci-dessous relatifs).
+
+| Chemin | Rôle |
+|---|---|
+| `server.py` | Serveur HTTP (127.0.0.1:8300). Il pose les en-têtes de sécurité, la compression gzip et le cache, et gère le classement (`POST`), avec limitation de débit et contrôle d'Origin. Il ouvre un tunnel Cloudflare facultatif et charge le Prof IA seulement si `ANTHROPIC_API_KEY` est définie. |
+| `Lancer le salon.bat` | Lance le serveur et ouvre le navigateur. |
+| `site\index.html`, `site\salon.css` | Hub (horloge, classement, « Copier le lien », pied de page). |
+| `site\pyacademie\app.js`, `site\expacademie\app.js` (+ `index.html`) | Les deux académies (SPA avec routage par hash). |
+| `site\expacademie\labo.js` | Terminal simulé et ses raccourcis. |
+| `site\commun\lecon.js`, `lecon.css` | Moteur partagé (`codeKeys`, `lessonNextBtn`, `KBD_HELP`). |
+| `site\commun\polices.css`, `polices\*.woff2` | Polices hébergées localement (aucune requête vers Google). |
+| `site\confidentialite.html` | Mentions légales et politique de confidentialité. |
+| `site\robots.txt` | Interdit l'indexation. |
+| `tests\test_server.py` | 14 tests du serveur. |
+| `tests\test_e2e.py` | 6 tests Playwright, ignorés si Playwright est absent. |
+| `tests\lighthouse_resume.py` | Résumé Lighthouse pour la CI. |
+| `.github\workflows\tests.yml` | CI : lint, audit, tests et Lighthouse. Dependabot est configuré à côté, dans `.github\dependabot.yml`. |
+| `ruff.toml`, `requirements-prof.txt` | Règles de lint ; dépendance facultative `anthropic`. |
+| `CHECKLIST.md` | Checklist de validation, point par point. |
+| `README.md`, `METTRE-EN-LIGNE.md` | Doc de lancement et de partage. |
+| `classement.json` | Données locales des pseudos. **Ignoré par git**, ne jamais le versionner. |
+
+## 4. Changements effectués
+L'historique complet se lit avec `git log --oneline`. Référence : `6ef9ba9`. Pour voir tout le travail qualité :
+```powershell
+git diff 1d3c9a7~1 6ef9ba9 --stat
+```
+- `1d3c9a7` : en-têtes de sécurité, limitation de débit, contrôle CSRF par Origin, page d'erreur générique, pas de listing de dossiers, page Confidentialité.
+- `abd810e` : CI GitHub Actions.
+- `1a99758` : polices locales, SRI sur marked et Pyodide, contrôles complétés.
+- `a7769e5`, `bf75306` : contrastes (`accentInk`, `--muted:#5e5e63`), ordre des titres (`h2.h3`), accessibilité à 100.
+- `dc1804b` : `CHECKLIST.md`, Dependabot, tests clavier et zoom à 200 %.
+- `0012180` : actions passées en v7, Lighthouse relancé jusqu'à 3 fois.
+- `6ef9ba9` : l'horloge du hub se recale à chaque minute (et sur `visibilitychange` / `focus`) ; pied de page « Confidentialité · … » sur chaque page.
+
+## 5. Tentatives échouées (ne pas refaire)
+- **`import anthropic` au démarrage du serveur :** il prenait plus de 15 s et faisait planter le lancement chez un ami (« anthropic » manquant). L'import n'a lieu que si une clé est définie.
+- **Push du workflow sans le scope `workflow` :** GitHub l'a refusé. Le scope a été ajouté par une nouvelle connexion `gh` sous FeXaR7 (l'ancien compte avait été renommé).
+- **ruff avec ses règles par défaut récentes :** la CI échouait. Les règles sont figées dans `ruff.toml` (E4, E7, E9, F, B).
+- **Lighthouse en un seul essai :** il échouait par intermittence avec l'erreur `NO_NAVSTART`. Une boucle de 3 essais est en place.
+- **Lecture des en-têtes sensible à la casse dans les tests :** elle échouait. Les tests lisent l'objet des en-têtes brut.
+- **Remplacements Python sur des fichiers en CRLF :** sans correspondance. Il faut normaliser les fins de ligne avant de remplacer.
+- **`to_have_url` avec une chaîne sur une route à hash :** échec. Il faut utiliser une regex.
+
+## 6. Décisions et contraintes
+- **Ne jamais exposer `ANTHROPIC_API_KEY`.** Le Prof IA doit rester indisponible via le lien public.
+- **Commits anonymes uniquement :** l'adresse noreply GitHub de FeXaR7. Aucune donnée personnelle (e-mail, matricule, nom réel). Messages de commit en français, écrits pour des élèves.
+- **Dépôt public :** https://github.com/FeXaR7/salon-etude. `prompt.md` et `prompt-salle-etude.txt` y sont versionnés, l'utilisateur en a été informé.
+- **Ne pas toucher aux processus `cloudflared` du port 3200 :** ils appartiennent à un autre projet (salle-de-jeux).
+- **Style attendu par l'utilisateur :** réponses courtes, code minimal.
+- **Questions ouvertes :** aucune. Supprimer `'unsafe-inline'` ou minifier serait une décision de l'utilisateur (FeXaR7), qui avait jugé le gain trop faible.
+
+## 7. Comment vérifier
+Depuis la racine du dépôt :
+```powershell
+git status -sb
+```
+Attendu : `## main...origin/main`, sans fichier modifié (hormis ce `handoff.md` s'il n'est pas commité).
+```powershell
+python -m unittest discover tests -v
+```
+Attendu : `OK`. Les tests e2e sont ignorés si Playwright n'est pas installé.
+```powershell
+ruff check server.py tests
+```
+Attendu : `All checks passed!`
+```powershell
+& "C:\Program Files\GitHub CLI\gh.exe" run list --limit 1
+```
+Attendu : `completed success` sur le dernier commit.
+```powershell
+python server.py --local
+```
+Attendu : le site répond sur http://localhost:8300 avec l'en-tête `Content-Security-Policy`. Fermer le serveur avec Ctrl+C.
+```powershell
+netstat -ano | findstr ":8300 :8301"
+```
+Attendu : aucune ligne `LISTENING`.
+
+## 8. Prochaines étapes
+1. **Décider du sort de `handoff.md` :** le commiter ou le laisser local. Terminé quand `git status -sb` ne montre plus de fichier en attente non voulu.
+2. **Traiter chaque nouvelle PR Dependabot** (`gh pr list`) : appliquer la montée de version sur `main`, puis fermer la PR. Terminé quand `gh pr list` est vide et la CI verte.
+3. **Facultatif, seulement si l'utilisateur le demande, retirer `'unsafe-inline'`** de `CSP` dans `server.py`. Il faut d'abord sortir les scripts et les `onclick` inline de `site\index.html` et des `app.js`. Terminé quand la CI est verte et qu'aucune violation CSP n'apparaît dans la console.
