@@ -476,7 +476,9 @@ function render() {
   const name = VIEWS[r] ? r : 'home';
   CODES.length = 0;
   const v = $('#view');
-  v.innerHTML = VIEWS[name](arg ? decodeURIComponent(arg) : undefined);
+  v.innerHTML =
+    VIEWS[name](arg ? decodeURIComponent(arg) : undefined) +
+    '<footer class="site-foot"><a href="../confidentialite.html">Confidentialité</a> · Aucun cookie, ta progression reste dans ton navigateur</footer>';
   [...v.children].forEach((c, i) => c.style.setProperty('--i', Math.min(i, 10)));
   v.classList.remove('enter');
   void v.offsetWidth;

@@ -12,7 +12,7 @@
     <link rel="icon" href="icon.svg?v=1" type="image/svg+xml" />
     <link rel="preload" href="commun/polices/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="commun/polices.css?v=1" />
-    <link rel="stylesheet" href="salon.css?v=9" />
+    <link rel="stylesheet" href="salon.css?v=10" />
     <script>
       // Reprend la couleur, le thème et le réglage des animations choisis dans PyAcadémie.
       try {
@@ -122,12 +122,12 @@
       <div class="foot glass rise d4">
         <span class="ico">💡</span>
         <p id="tip"></p>
-        <p class="foot-links muted">
-          🔒 Aucun cookie, ta progression reste dans ton navigateur ·
-          <a href="confidentialite.html">Mentions légales et confidentialité</a>
-        </p>
       </div>
     </main>
+    <footer class="site-foot">
+      <a href="confidentialite.html">Confidentialité</a> · Aucun cookie, ta progression reste dans
+      ton navigateur
+    </footer>
     <script>
       const TIPS = [
         'Commence par ce qui te résiste le plus : c’est là que tu progresses le plus.',
@@ -150,8 +150,16 @@
         document.getElementById('greet').textContent =
           h < 6 ? 'Bonne nuit' : h < 12 ? 'Bonjour' : h < 18 ? 'Bon après-midi' : 'Bonsoir';
       }
-      tick();
-      setInterval(tick, 10000);
+      // Les navigateurs ralentissent les minuteries des onglets en arrière-plan :
+      // on recale l'heure à chaque changement de minute et dès que l'onglet redevient visible.
+      function schedule() {
+        tick();
+        clearTimeout(schedule.t);
+        schedule.t = setTimeout(schedule, 60000 - (Date.now() % 60000) + 50);
+      }
+      schedule();
+      document.addEventListener('visibilitychange', () => document.hidden || schedule());
+      addEventListener('focus', schedule);
       document.getElementById('tip').textContent = TIPS[new Date().getDate() % TIPS.length];
       // Progression de chaque académie (même navigateur, même site)
       function stats(key, pre) {

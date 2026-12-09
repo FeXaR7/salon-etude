@@ -57,7 +57,7 @@ class Parcours(unittest.TestCase):
         p = self.page
         p.goto(self.url)
         expect(p.get_by_role("heading", name="Salon d’étude")).to_be_visible()
-        p.get_by_role("link", name="Mentions légales et confidentialité").click()
+        p.get_by_role("link", name="Confidentialité", exact=True).click()
         expect(p.get_by_role("heading", name="Mentions légales", exact=True)).to_be_visible()
 
     def test_classement_en_direct(self):
