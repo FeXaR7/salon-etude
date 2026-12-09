@@ -107,3 +107,19 @@
   poll();
   setInterval(poll, 3000);
 })();
+
+// Serveur coupé : bandeau affiché tant que /api/status ne répond plus
+(() => {
+  const b = document.createElement('div');
+  b.setAttribute('role', 'alert');
+  b.textContent = "C'est à MC de gérer, mon bro.";
+  b.style.cssText =
+    'position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);z-index:999;padding:.6rem 1rem;border-radius:10px;background:#b3261e;color:#fff;font-weight:600;box-shadow:0 4px 16px #0004';
+  b.hidden = true;
+  document.body.append(b);
+  const check = () =>
+    fetch('/api/status', { cache: 'no-store' })
+      .then(r => (b.hidden = r.ok))
+      .catch(() => (b.hidden = false));
+  setInterval(check, 5000);
+})();
