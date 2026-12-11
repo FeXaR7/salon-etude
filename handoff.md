@@ -3,9 +3,9 @@
 ## 1. Objectif
 Le Salon d'étude est un site statique qui regroupe un hub, PyAcadémie, ExpAcadémie et MathAcadémie. Il est servi par `server.py` et doit respecter « le plus possible » le prompt qualité (sécurité, RGPD, accessibilité, performance, SEO, CI). « Terminé » veut dire : CI verte sur `main`, cases applicables cochées dans `CHECKLIST.md`, et aucun serveur local laissé ouvert.
 
-## 2. État actuel (dernière action : 2026-12-11 16:27 +01:00, commit `b5eeb00`)
+## 2. État actuel (dernière action : 2026-12-11 16:29 +01:00, commit `10288a5`)
 - **Fonctionne :**
-  - CI GitHub Actions verte sur `4f839a3` et `e2c8a67` ; vérifier `b5eeb00` avec `gh run list` ; Lighthouse mesure aussi `mathacademie/` (lint ruff, `node --check`, pip-audit, 20 tests unittest + Playwright, Lighthouse avec accessibilité à 100) ;
+  - CI GitHub Actions verte sur `4f839a3` et `e2c8a67` ; vérifier `10288a5` avec `gh run list` ; Lighthouse mesure aussi `mathacademie/` (lint ruff, `node --check`, pip-audit, 20 tests unittest + Playwright, Lighthouse avec accessibilité à 100) ;
   - `main` est synchronisé avec `origin/main` ;
   - aucun processus n'écoute sur les ports 8300 ni 8301.
 - **Partiel, assumé :**
@@ -63,6 +63,7 @@ git diff 1d3c9a7~1 4f839a3 --stat
 - `3a8e09b` : correction des réponses tapées. `calcAns` (`examens.js`) découpe sur « = » et exige que tous les morceaux calculables soient égaux ; `afterEq` garde la fin pour ensembles/intervalles ; `calc` accepte ², **, x, ÷, :, mod, séparateurs de milliers. Utilisé par `mqGrade` (labo, examens) et `sameAns` (quiz, `app.js`). Vérifié : 22 cas à la main + 1 400 tirages.
 - `77d5b52` : diagnostics et aide. `examens.js` : `CONCL`/`conclOf` (« donc », « → »… ; jamais la virgule, qui casse C(n,k) et les ensembles), `euclidRest` (a = n·q + r, utilisé par `sameAns` si la question contient « mod »), `diagNum`/`diagSet`/`diagInt`/`diagCheck` affichés dans `mqResult` (champ `raw` des résultats). `app.js` : `qWhy` (quiz) et `theoryBox(m, texte)` (sections du cours + formules de `FORMULES` choisies par mots-clés communs), affichée dans les quiz (sauf mode examen) et le labo (`LAB_HINT` dans `labo.js`) ; pas dans les examens blancs.
 - `b5eeb00` : champ facultatif `w` des QCM (`data.js`) : une raison par mauvais choix, même ordre que `c` (vide pour la bonne réponse), affichée par `qWhy`. Rempli pour 1/2 + 1/3, (a + b)² et 2ᵏ + 2ᵏ ; les autres QCM gardent le message générique.
+- `10288a5` : `w` rempli pour les 34 QCM (tout nouveau QCM doit en avoir un). Les QRM utilisent encore le diagnostic générique « oublié / coché à tort ».
 
 ## 5. Tentatives échouées (ne pas refaire)
 - **`import anthropic` au démarrage du serveur :** il prenait plus de 15 s et faisait planter le lancement chez un ami (« anthropic » manquant). L'import n'a lieu que si une clé est définie.
