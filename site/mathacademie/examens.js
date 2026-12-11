@@ -39,9 +39,78 @@ const nCk = (n, k) => (k < 0n || k > n ? 0n : fact(n) / (fact(k) * fact(n - k)))
 const nAk = (n, k) => (k < 0n || k > n ? 0n : fact(n) / fact(n - k));
 // Valeur d'une réponse tapée : accepte un calcul en chaîne « a = b = 9999 ».
 // Chaque morceau calculable doit valoir la même chose ; le texte (« x = ») est ignoré.
+// Une conclusion (« … donc 3 », « … → 3 ») l'emporte sur le calcul qui la précède.
+const CONCL = /\s*(?:donc|alors|soit|d['’]où|ainsi|→|⇒|=>)\s*/i;
+const conclOf = src => String(src ?? '').split(CONCL).at(-1);
 function calcAns(src) {
-  const segs = String(src ?? '').split(/[=≡]/).map(calc).filter(v => v != null);
+  const segs = conclOf(src).split(/[=≡]/).map(calc).filter(v => v != null);
   return segs.length && segs.every(v => v === segs.at(-1)) ? segs.at(-1) : null;
+}
+// Division euclidienne écrite « a = n·q + r » (0 ≤ r < n) : renvoie r, sinon null.
+function euclidRest(src) {
+  const s = String(src ?? '').split(CONCL)[0];
+  const m = /^(.+)=(.+)[·*×x](.+)\+(.+)$/.exec(s.replace(/[−–]/g, '-').replace(/\s+/g, '').replace(/^=/, ''));
+  if (!m) return null;
+  const [a, x, y, r] = m.slice(1).map(calc);
+  if ([a, x, y, r].includes(null) || a !== x * y + r || r < 0n) return null;
+  return r < x || r < y ? r : null;
+}
+// ---------- diagnostic : pourquoi une réponse est fausse ----------
+const plural = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`;
+function diagNum(typed, exp, isMod = false) {
+  const t = String(typed ?? '').trim();
+  if (!t) return 'Tu n’as rien répondu.';
+  const segs = conclOf(t).split(/[=≡]/).map(x => [x.trim(), calc(x)]).filter(([x]) => x);
+  const vals = segs.filter(([, v]) => v != null);
+  if (!vals.length) return 'Je n’arrive pas à lire ton écriture comme un nombre. Termine par « = » suivi du résultat (ex. … = 42) ; les lettres et les unités ne sont pas comprises.';
+  for (let k = 1; k < vals.length; k++)
+    if (vals[k][1] !== vals[k - 1][1])
+      return `Ton calcul se casse entre « ${esc(vals[k - 1][0])} » (= ${big(vals[k - 1][1])}) et « ${esc(vals[k][0])} » (= ${big(vals[k][1])}) : ces deux morceaux n’ont pas la même valeur. Reprends cette étape.`;
+  const v = vals.at(-1)[1];
+  let why = `Ta réponse vaut <b>${big(v)}</b>, on attendait <b>${big(exp)}</b>.`;
+  const ab = x => (x < 0n ? -x : x);
+  if (isMod && v < 0n) why += ' Piste : un reste est toujours entre 0 et n − 1, jamais négatif. Ajoute n jusqu’à tomber dans cet intervalle.';
+  else if (isMod && v >= 0n) why += ' Piste : écris a = n·q + r avec 0 ≤ r < n, puis vérifie le calcul de q.';
+  else if (v === -exp) why += ' Piste : erreur de signe.';
+  else if (ab(v - exp) === 1n) why += ' Piste : tu es décalé de 1. Vérifie le premier et le dernier terme (bornes, cas de base, ≤ ou <).';
+  else if (exp > 1n && v > exp && v % exp === 0n) why += ` Piste : ta réponse est ${big(v / exp)} fois trop grande. As-tu compté l’ordre alors qu’il ne compte pas, ou compté deux fois les mêmes cas ? (règle de la division)`;
+  else if (v > 1n && exp > v && exp % v === 0n) why += ` Piste : ta réponse est ${big(exp / v)} fois trop petite. As-tu oublié un facteur (un choix, l’ordre, la règle du produit) ?`;
+  else why += ' Piste : refais le calcul étape par étape, en écrivant chaque ligne.';
+  return why;
+}
+function diagSet(typed, exp) {
+  const t = afterEq(typed).trim();
+  if (!t) return 'Tu n’as rien répondu.';
+  const got = parseSet(t),
+    miss = exp.filter(x => !got.includes(x)),
+    extra = got.filter(x => !exp.includes(x));
+  const out = [];
+  if (miss.length) out.push(`il manque ${plural(miss.length, 'élément')} : <b>{${miss.map(neg).join(', ')}}</b>`);
+  if (extra.length) out.push(`${plural(extra.length, 'élément')} en trop : <b>{${extra.map(neg).join(', ')}}</b>`);
+  return out.length ? `Dans ta réponse, ${out.join(' ; ')}. Vérifie chaque élément avec la définition de l’opération.` : '';
+}
+function diagInt(typed, exp, lo, hi) {
+  const got = parseIntervals(afterEq(typed));
+  if (!String(typed ?? '').trim()) return 'Tu n’as rien répondu.';
+  if (!got) return 'Je n’arrive pas à lire tes intervalles. Écris-les comme [a; b[ ∪ ]c; d] (ou ∅ si vide).';
+  const fs = x => (Number.isInteger(x) ? neg(x) : `${neg(x - 0.5)} et ${neg(x + 0.5)}`),
+    p = [];
+  for (let x = lo; x <= hi && p.length < 3; x += 0.5) {
+    const a = got.some(iv => inI(iv, x)),
+      b = exp.some(iv => inI(iv, x));
+    if (a !== b) p.push(Number.isInteger(x) ? `${fs(x)} ${a ? 'ne devrait pas être inclus' : 'devrait être inclus'}` : `les nombres entre ${fs(x)} ${a ? 'ne devraient pas être dedans' : 'devraient être dedans'}`);
+  }
+  return p.length ? `Problème : ${p.join(' ; ')}. Vérifie les bornes et le sens des crochets (« [ » inclut, « ] » exclut à gauche).` : '';
+}
+function diagCheck(sel, ans, c) {
+  sel = sel || [];
+  if (!sel.length) return 'Tu n’as rien coché.';
+  const miss = ans.filter(k => !sel.includes(k)),
+    wrong = sel.filter(k => !ans.includes(k)),
+    out = [];
+  if (miss.length) out.push(`tu as oublié : ${miss.map(k => `« ${c[k]} »`).join(', ')}`);
+  if (wrong.length) out.push(`tu as coché à tort : ${wrong.map(k => `« ${c[k]} »`).join(', ')}`);
+  return out.length ? `${out.join(' ; ')}.`.replace(/^./, m => m.toUpperCase()) : '';
 }
 // Pour les ensembles et intervalles : on garde ce qui suit le dernier « = ».
 const afterEq = v => String(v ?? '').split('=').at(-1);
@@ -611,7 +680,7 @@ function mqGrade(Q, qi, pre, ans) {
       ok = got === p.pts;
     } else got = ok ? p.pts : 0;
     const your = Array.isArray(v) ? v.map(k => p.c[k]).join(' ; ') : v;
-    return { ok, got, your };
+    return { ok, got, your, raw: v };
   });
 }
 function mqResult(Q, qi, res, selfKey, self = {}) {
@@ -619,7 +688,17 @@ function mqResult(Q, qi, res, selfKey, self = {}) {
     .map((p, pi) => {
       const g = res[pi];
       if (p.kind === 'text') return g.your ? `<p class="small">Ta preuve : <i>${esc(g.your)}</i></p>` : '';
-      return `<p class="small ${g.ok ? 'okc' : g.got ? '' : 'bad-t'}">${g.ok ? '✓' : g.got ? '◐' : '✗'} ${p.label} <span class="mono">${esc(g.your || '(vide)')}</span>${g.ok ? '' : ` → attendu : <b class="mono">${p.show}</b>`} <span class="muted">(${Math.round(g.got * 100) / 100}/${p.pts})</span></p>`;
+      const v = g.raw,
+        why = g.ok || !('raw' in g)
+          ? ''
+          : p.kind === 'num'
+            ? diagNum(v, p.ans)
+            : p.kind === 'set'
+              ? diagSet(v, p.ans)
+              : p.kind === 'int'
+                ? diagInt(v, p.ans, p.lo, p.hi)
+                : diagCheck(v, p.ans, p.c);
+      return `<p class="small ${g.ok ? 'okc' : g.got ? '' : 'bad-t'}">${g.ok ? '✓' : g.got ? '◐' : '✗'} ${p.label} <span class="mono">${esc(g.your || '(vide)')}</span>${g.ok ? '' : ` → attendu : <b class="mono">${p.show}</b>`} <span class="muted">(${Math.round(g.got * 100) / 100}/${p.pts})</span></p>${why ? `<p class="small why">💡 ${why}</p>` : ''}`;
     })
     .join('')}
   ${Q.rubric ? `<div class="exq-res"><p class="small"><b>Auto-évaluation</b> : coche ce que ta réponse contient vraiment.</p>${Q.rubric.map(([t, pts], k) => `<label class="small mx-rub"><input type="checkbox" ${self[`${selfKey}_${k}`] ? 'checked' : ''} onchange="mxSelf('${selfKey}_${k}',this.checked)"> ${t} <span class="muted">(${pts} pt)</span></label>`).join('')}</div>` : ''}

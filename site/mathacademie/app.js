@@ -605,10 +605,13 @@ const normCmd = v =>
     .replace(/[−–]/g, '-')
     .replace(/[·×]/g, '*')
     .replace(/\s+/g, '');
-const sameAns = (ok, typed) => {
+const isMod = q => /\bmod\b/.test(q.q);
+const sameAns = (ok, typed, q = {}) => {
   const n = calcAns(typed),
-    last = afterEq(typed);
+    last = afterEq(conclOf(typed)),
+    r = isMod(q) ? euclidRest(typed) : null;
   return (
+    (r != null && ok.some(o => calc(o) === r)) ||
     ok.map(normCmd).includes(normCmd(typed)) ||
     ok.map(normCmd).includes(normCmd(last)) ||
     (n != null && ok.some(o => calc(o) === n)) ||
@@ -882,6 +885,44 @@ function quizHome() {
     return `<a class="card mod small" href="#/quiz/${m.id}"><span class="mod-ico">${m.icon}</span><b>${m.title}</b><small class="${ok === qs.length ? 'okc' : 'muted'}">${ok}/${qs.length}</small></a>`;
   }).join('')}</div>`;
 }
+// ---------- aide « théorie » pendant un exercice ----------
+// On choisit les passages du cours et les formules qui partagent le plus de mots-clés avec la question.
+const FX_OF = { algebre: 0, logique: 1, ensembles: 2, graphes: 3, denombrement: 4, recurrence: 5 };
+const STOP = new Set('dans avec pour combien quel quelle quels sont cette elle elles entre leur leurs plus moins tout tous toute toutes faut peut chaque alors donc ainsi deux trois vaut écris calcule donne combien'.split(' '));
+const keys = t =>
+  new Set(
+    String(t)
+      .replace(/<[^>]+>/g, ' ')
+      .toLowerCase()
+      .replace(/k[₀-₉ₙ]+/g, ' kₙ ')
+      .match(/kₙ|[a-zà-ÿ]{4,}|[ΔΣχ∖∩∪⇒⇔⊕¬!²³]|mod|c\(|a\(/g)
+      ?.map(w => w.replace(/s$/, ''))
+      .filter(w => !STOP.has(w)) || [],
+  );
+const overlap = (a, t) => [...keys(t)].filter(w => a.has(w)).length;
+function theoryBox(m, text) {
+  const mod = modOf(m),
+    k = keys(text);
+  if (!mod) return '';
+  const secs = mod.sections
+    .map(s => [overlap(k, s.h + ' ' + s.p), s])
+    .filter(([n]) => n)
+    .sort((a, b) => b[0] - a[0])
+    .slice(0, 2)
+    .map(([, s]) => s);
+  let fx = FORMULES.flatMap(([, , L], i) => L.map(f => [overlap(k, f[0] + ' ' + f[1]) * (i === FX_OF[m] ? 1.5 : 1), f]))
+    .filter(([n]) => n >= 1.5)
+    .sort((a, b) => b[0] - a[0])
+    .slice(0, 4)
+    .map(([, f]) => f);
+  if (!fx.length && FX_OF[m] != null) fx = FORMULES[FX_OF[m]][2].slice(0, 4);
+  const ess = (typeof LESSON_EXTRA !== 'undefined' && LESSON_EXTRA[m]?.essentiel) || [];
+  return `<details class="theory"><summary>📖 Voir la théorie et les formules utiles</summary>
+  ${secs.map(s => `<p><b>${esc(s.h)}</b> — ${md(s.p)}</p>`).join('')}
+  ${fx.length ? `<p class="small"><b>📐 Formules à utiliser</b></p><ul class="fx-mini">${fx.map(([f, e]) => `<li><code>${esc(f)}</code> <span class="muted small">${esc(e)}</span></li>`).join('')}</ul>` : ''}
+  ${!secs.length && ess.length ? `<ul class="small">${ess.map(x => `<li>${md(x)}</li>`).join('')}</ul>` : ''}
+  <p class="small"><a href="#/cours/${m}" target="_blank" rel="noopener">Ouvrir la leçon « ${esc(mod.title)} » dans un nouvel onglet →</a> · <a href="#/formulaire" target="_blank" rel="noopener">📐 Formulaire complet</a></p></details>`;
+}
 function qShow() {
   const el = $('#qz');
   if (!el) return;
@@ -904,6 +945,7 @@ function qShow() {
             )
             .join('')
     }</div>
+    ${QZ.mode === 'exam' ? '' : theoryBox(q.m, q.q + ' ' + (q.c || []).join(' '))}
     <div id="qfb"></div>
     <div class="row end"><button class="btn" id="qbtn" onclick="qCheck()" disabled>Valider</button></div></div>`;
   $('#cmdIn')?.focus();
@@ -920,6 +962,21 @@ function qPick(ci, btn) {
   });
   $('#qbtn').disabled = !QZ.sel.size;
 }
+// Pourquoi la réponse est fausse : ce que l'élève a choisi / tapé, comparé à la bonne réponse.
+function qWhy(q, typed) {
+  const c = q.c || [],
+    good = q.a || [],
+    sel = [...QZ.sel];
+  if (q.t === 'cmd') {
+    if (/\{/.test(q.ok[0])) return diagSet(conclOf(typed), parseSet(q.ok[0]));
+    const e = calc(q.ok[0]);
+    return e == null ? '' : diagNum(typed, e, isMod(q));
+  }
+  if (!sel.length) return 'Tu n’as rien sélectionné.';
+  if (q.t === 'qcm')
+    return `Tu as choisi « ${md(c[sel[0]])} », mais la bonne réponse est « ${md(c[good[0]])} ». Relis la question : quel mot ou quelle règle t’a fait choisir ta réponse ?`;
+  return `${diagCheck(sel, good, c.map(md))} Dans une question à plusieurs réponses, chaque proposition se juge seule : vraie ou fausse ?`;
+}
 function qCheck() {
   if (QZ.checked) {
     QZ.pos++;
@@ -931,7 +988,7 @@ function qCheck() {
     typed = $('#cmdIn')?.value || '';
   const ok =
     q.t === 'cmd'
-      ? sameAns(q.ok, typed)
+      ? sameAns(q.ok, typed, q)
       : good.size === QZ.sel.size && [...good].every(x => QZ.sel.has(x));
   QZ.answers.push({ id, ok, sel: q.t === 'cmd' ? [typed] : [...QZ.sel] });
   const r = S.quiz[id] || { n: 0, ok: 0 };
@@ -968,13 +1025,9 @@ function qCheck() {
       .closest('.cmdline')
       .classList.add(ok ? 'good' : 'bad');
   }
-  const found = [...QZ.sel].filter(x => good.has(x)).length;
-  const partial =
-    !ok && q.t === 'qrm' && found
-      ? ` Tu as trouvé ${found} bonne${found > 1 ? 's' : ''} réponse${found > 1 ? 's' : ''} sur ${good.size}${QZ.sel.size > found ? ', mais coché au moins une réponse fausse' : ''}.`
-      : '';
+  const why = ok ? '' : qWhy(q, typed);
   $('#qfb').innerHTML =
-    `<div class="fb ${ok ? 'ok' : 'ko'}"><b>${ok ? '✓ Correct.' : '✗ Incorrect.'}</b>${partial}${q.t === 'cmd' && !ok ? `<p>Réponse attendue : <code>${esc(q.ok[0])}</code></p>` : ''}<p>${md(q.e)}</p>${ok ? '' : '<p class="small muted">Avant de continuer : à quel endroit ton raisonnement a-t-il dévié ? La question est ajoutée à « Mes erreurs ».</p>'}</div>`;
+    `<div class="fb ${ok ? 'ok' : 'ko'}"><b>${ok ? '✓ Correct.' : '✗ Incorrect.'}</b>${why ? `<p class="why">💡 ${why}</p>` : ''}${q.t === 'cmd' && !ok ? `<p>Réponse attendue : <code>${esc(q.ok[0])}</code></p>` : ''}<p>${ok ? '' : '<b>Explication : </b>'}${md(q.e)}</p>${ok ? '' : '<p class="small muted">Avant de continuer : à quel endroit ton raisonnement a-t-il dévié ? La question est ajoutée à « Mes erreurs ».</p>'}</div>`;
   $('#qbtn').textContent = QZ.pos + 1 < QZ.ids.length ? 'Question suivante →' : 'Voir le bilan';
   updateChrome();
 }

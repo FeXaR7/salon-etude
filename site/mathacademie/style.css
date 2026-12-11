@@ -3379,3 +3379,9 @@ body[data-route="labo"] main {
 .fx-tbl { width: 100%; border-collapse: collapse; }
 .fx-tbl td { padding: 0.45rem 0.5rem; border-top: 1px solid var(--line); vertical-align: top; }
 .fx-tbl code { white-space: nowrap; font-size: 0.95rem; }
+.why { border-left: 3px solid var(--accent); padding-left: 0.6rem; margin: 0.4rem 0; }
+.theory { margin: 0.8rem 0; padding: 0.6rem 0.8rem; border: 1px solid var(--line); border-radius: 12px; background: var(--fill); }
+.theory summary { cursor: pointer; font-weight: 600; }
+.theory p { margin: 0.5rem 0; }
+.fx-mini { margin: 0.3rem 0; padding-left: 1.1rem; }
+.fx-mini li { margin: 0.25rem 0; }

@@ -14,6 +14,8 @@ let LB = null; // { key, Q, ans, self, res }
 function labNew(key) {
   LB = { key, Q: GENS[key](rng(Math.floor(Math.random() * 1e9))), ans: {}, self: {} };
 }
+// Mots-clés ajoutés pour guider l'aide « théorie » de chaque type d'exercice.
+const LAB_HINT = { venn: 'inclusion exclusion ∪ ∩ venn', graphes: 'chromatique triangle coloration', recursive: 'récursive premiers termes', recurrence: 'récurrence hérédité Σ' };
 function tlab(id) {
   if (id === 'outils') return toolsView();
   const L = LABS.find(l => l[0] === id);
@@ -31,6 +33,7 @@ function tlab(id) {
   <div class="u-m0 row"><a class="chip" href="#/cours/${m}">${modOf(m).icon} Leçon : ${modOf(m).title}</a></div>
   <h1>${t}</h1>
   <div class="card exq">${mqHTML(LB.Q, 0, 'L')}
+    ${theoryBox(m, LB.Q.html + ' ' + LB.Q.parts.map(p => p.label).join(' ') + ' ' + LB.Q.title + ' ' + (LAB_HINT[id] || ''))}
     <div class="row"><button class="btn" onclick="labCheck()">✔ Vérifier</button><button class="btn ghost sm" onclick="labNew('${id}');render()">🎲 Nouvel exercice</button></div>
     <div id="labRes">${LB.res ? labResHTML() : ''}</div></div>`;
 }
