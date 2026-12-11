@@ -1,11 +1,15 @@
 # 🏛️ Salon d'étude
 
-Un site pour réviser à son rythme, avec deux académies :
+Un site pour réviser à son rythme, avec trois académies :
 
 - **PyAcadémie** : le cours DEV1 (Python). Leçons, flashcards, quiz, exercices
   corrigés automatiquement et examens blancs. Le Python tourne dans le navigateur.
 - **ExpAcadémie** : le cours EXP1 (systèmes d'exploitation et Linux). Leçons,
   quiz, terminal d'entraînement et examens blancs.
+- **MathAcadémie** : le cours MAT1 (mathématiques discrètes : logique, ensembles,
+  graphes, dénombrement, récurrence). Leçons, quiz, labo d'exercices générés à
+  l'infini et examens blancs au format de janvier (7 questions sur 30). Contenu
+  reformulé du syllabus MAT1, sous licence CC BY-NC-SA 4.0.
 
 Ta progression (XP, niveaux, flashcards) reste dans **ton** navigateur : rien n'est
 envoyé ailleurs, sauf ton pseudo et ton XP si tu rejoins le classement.
@@ -54,6 +58,7 @@ site/
   commun/                 ce qui est partagé : leçons, blurting, classement
   pyacademie/             l'académie Python
   expacademie/            l'académie Linux
+  mathacademie/           l'académie de mathématiques
 server.py                 petit serveur local (classement, lien public)
 ```
 

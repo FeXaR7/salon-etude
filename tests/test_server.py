@@ -51,13 +51,13 @@ class Base(unittest.TestCase):
 class RankTests(Base):
     def test_valid_entry(self):
         server.rank_update({"id": ID, "name": "  Léa\n ", "py": 250, "exp": "40"})
-        self.assertEqual(server.RANK[ID], {"name": "Léa", "py": 250, "exp": 40})
+        self.assertEqual(server.RANK[ID], {"name": "Léa", "py": 250, "exp": 40, "mat": 0})
 
     def test_rejects_bad_id_and_clamps(self):
         server.rank_update({"id": "<script>", "name": "x"})
         self.assertEqual(server.RANK, {})
-        server.rank_update({"id": ID, "name": "a" * 50, "py": -5, "exp": 10**9})
-        self.assertEqual(server.RANK[ID], {"name": "a" * 20, "py": 0, "exp": 10**6})
+        server.rank_update({"id": ID, "name": "a" * 50, "py": -5, "exp": 10**9, "mat": 30})
+        self.assertEqual(server.RANK[ID], {"name": "a" * 20, "py": 0, "exp": 10**6, "mat": 30})
 
     def test_empty_name_erases(self):
         server.rank_update({"id": ID, "name": "Tom"})

@@ -42,7 +42,7 @@ jobs:
         run: |
           python server.py 8300 --local &
           sleep 2
-          for p in "" pyacademie/ expacademie/ confidentialite.html; do
+          for p in "" pyacademie/ expacademie/ mathacademie/ confidentialite.html; do
             n=$(echo "${p:-accueil}" | tr -c 'a-z\n' '-')
             # Lighthouse échoue parfois au hasard (NO_NAVSTART) : jusqu'à 3 essais par page
             for essai in 1 2 3; do

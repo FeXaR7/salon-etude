@@ -40,6 +40,7 @@
         name: get('salon-pseudo') || '',
         py: xpOf('pyacad-dev1'),
         exp: xpOf('expacad-exp1'),
+        mat: xpOf('mathacad-mat1'),
       }),
     })
       .then(r => r.json())

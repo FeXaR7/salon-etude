@@ -1,4 +1,4 @@
-"""Salon d'étude — serveur (PyAcadémie, ExpAcadémie) + lien public Cloudflare, comme la salle de jeux.
+"""Salon d'étude — serveur (PyAcadémie, ExpAcadémie, MathAcadémie) + lien public Cloudflare, comme la salle de jeux.
 
 Lancer : python server.py [port] [--local]
   - en local : http://localhost:8300
@@ -66,7 +66,7 @@ def rank_update(d):
             return
         if uid not in RANK and len(RANK) >= 500:
             return
-        new = {"name": name, "py": xp("py"), "exp": xp("exp")}
+        new = {"name": name, "py": xp("py"), "exp": xp("exp"), "mat": xp("mat")}
         if RANK.get(uid) != new:
             RANK[uid] = new
             rank_save()

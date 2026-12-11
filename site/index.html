@@ -6,13 +6,13 @@
     <meta name="theme-color" content="#0a84ff" />
     <meta
       name="description"
-      content="Salon d’étude : PyAcadémie et ExpAcadémie, tes espaces de révision."
+      content="Salon d’étude : PyAcadémie, ExpAcadémie et MathAcadémie, tes espaces de révision."
     />
     <title>Salon d’étude</title>
     <link rel="icon" href="icon.svg?v=1" type="image/svg+xml" />
     <link rel="preload" href="commun/polices/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="commun/polices.css?v=1" />
-    <link rel="stylesheet" href="salon.css?v=10" />
+    <link rel="stylesheet" href="salon.css?v=11" />
     <script>
       // Reprend la couleur, le thème et le réglage des animations choisis dans PyAcadémie.
       try {
@@ -83,6 +83,23 @@
           </div>
           <span class="btn go">Entrer dans ExpAcadémie →</span>
         </a>
+
+        <a class="acad glass rise d3" href="mathacademie/">
+          <div class="acad-h">
+            <span class="app-icon mat">Ma</span>
+            <div>
+              <p class="eyebrow">Mathématiques discrètes · MAT1</p>
+              <h2>MathAcadémie</h2>
+              <p class="muted">Cours, flashcards, quiz, labo d’exercices et examens blancs.</p>
+            </div>
+          </div>
+          <div class="stats">
+            <div><b id="matLvl">1</b><small>niveau</small></div>
+            <div><b id="matStreak">0</b><small>🔥 jours d’affilée</small></div>
+            <div><b id="matToday">0</b><small>XP aujourd’hui</small></div>
+          </div>
+          <span class="btn go">Entrer dans MathAcadémie →</span>
+        </a>
       </section>
 
       <section class="rank glass rise d3" id="rank">
@@ -92,7 +109,7 @@
         </div>
         <div class="rk-bar">
           <div class="rk-tabs">
-            <button data-t="py">🐍 PyAcadémie</button><button data-t="exp">🖥️ ExpAcadémie</button>
+            <button data-t="py">🐍 PyAcadémie</button><button data-t="exp">🖥️ ExpAcadémie</button><button data-t="mat">🔢 MathAcadémie</button>
           </div>
           <input id="pseudo" maxlength="20" placeholder="Ton pseudo" aria-label="Ton pseudo (vide-le pour quitter le classement)" title="Vide ce champ pour quitter le classement" />
         </div>
@@ -225,7 +242,8 @@
       }
       stats('pyacad-dev1', 'py');
       stats('expacad-exp1', 'exp');
+      stats('mathacad-mat1', 'mat');
     </script>
-    <script src="commun/rang.js?v=3"></script>
+    <script src="commun/rang.js?v=4"></script>
   </body>
 </html>

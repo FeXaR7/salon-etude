@@ -188,6 +188,10 @@ main {
   background: linear-gradient(135deg, #ff375f, #bf5af2 55%, #5e5ce6);
 }
 
+.app-icon.mat {
+  background: linear-gradient(135deg, #ff9f0a, #ff375f 55%, #bf5af2);
+}
+
 .rise {
   animation: rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   animation-delay: calc(var(--i, 0) * 70ms);
@@ -587,6 +591,10 @@ a.acad:hover .app-icon {
 
 a.acad[href^="expacademie"] .go {
   background: #5e5ce6;
+}
+
+a.acad[href^="mathacademie"] .go {
+  background: #c2185b;
 }
 
 /* page de confidentialité */

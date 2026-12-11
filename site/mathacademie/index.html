@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#5e5ce6" />
+    <meta
+      name="description"
+      content="Révise MAT1 (mathématiques discrètes) : logique, ensembles, graphes, dénombrement, récurrence. Cours, flashcards, quiz, labo et examens blancs."
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="MathAcadémie" />
+    <title>MathAcadémie</title>
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="preload" href="../commun/polices/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="../commun/polices.css?v=1" />
+    <link rel="stylesheet" href="style.css?v=1" />
+    <link rel="stylesheet" href="../commun/utilitaires.css?v=1" />
+    <link rel="stylesheet" href="../commun/lecon.css?v=6" />
+    <script
+      src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"
+      integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi"
+      crossorigin="anonymous"
+      defer
+    ></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="hub-btn" href="../" title="Revenir à l’accueil du Salon d’étude"
+        >‹ 🏛️ <span>Salon d’étude</span></a
+      >
+      <a href="#/home" class="logo"
+        ><span class="logo-mark app-mark">Ma</span><span class="logo-txt">MathAcadémie</span></a
+      >
+      <div class="top-right">
+        <a href="#/home" class="mini-timer" hidden></a>
+        <button
+          class="chip flame"
+          id="tStreak"
+          onclick="toggleCal()"
+          aria-label="Calendrier de tes jours de travail"
+          title="Calendrier de tes jours de travail"
+        >
+          🔥 0
+        </button>
+        <div class="cal-pop" id="cal" hidden></div>
+        <button class="lvl" id="tLvlBox" onclick="toggleXp()" aria-label="Détail de ton XP">
+          <b id="tLvl">Niv. 1</b><span class="xpbar"><span id="tXp"></span></span>
+        </button>
+        <div class="cal-pop xp-pop" id="xpPop" hidden></div>
+        <a class="icon-btn" href="#/reglages" aria-label="Réglages" title="Réglages">⚙️</a>
+      </div>
+    </header>
+    <main id="view"></main>
+    <nav class="dock" aria-label="Navigation principale">
+      <a class="di" href="#/home" data-r="home"><i>🏠</i><span class="dl">Accueil</span></a>
+      <a class="di sec" href="#/programme" data-r="programme"
+        ><i>🎓</i><span class="dl">Programme MAT1</span></a
+      >
+      <a class="di" href="#/cours" data-r="cours"><i>📚</i><span class="dl">Cours</span></a>
+      <a class="di" href="#/cartes" data-r="cartes"><i>🃏</i><span class="dl">Cartes</span></a>
+      <a class="di" href="#/quiz" data-r="quiz"><i>✅</i><span class="dl">Quiz</span></a>
+      <a class="di sec" href="#/labo" data-r="labo"
+        ><i>🧪</i><span class="dl">Labo (exercices)</span></a
+      >
+      <a class="di sec" href="#/quiz/commandes"
+        ><i>🧮</i><span class="dl">Calculs à taper</span></a
+      >
+      <a class="di sec" href="#/examens" data-r="examens"
+        ><i>📝</i><span class="dl">Examens blancs</span></a
+      >
+      <a class="di sec" href="#/erreurs" data-r="erreurs"
+        ><i>🐞</i><span class="dl">Pièges & corrections</span></a
+      >
+      <a class="di sec" href="#/methodes" data-r="methodes"><i>🧭</i><span class="dl">Méthodes d’étude</span></a>
+      <button class="di more" onclick="toggleMore()" aria-label="Plus de sections">
+        <i>☰</i><span class="dl">Plus</span>
+      </button>
+    </nav>
+    <div class="sheet" id="sheet" hidden>
+      <a href="#/examens">📝 Examens blancs</a>
+      <a href="#/labo">🧪 Labo</a>
+      <a href="#/quiz/commandes">🧮 Calculs</a>
+      <a href="#/programme">🎓 Programme</a>
+      <a href="#/erreurs">🐞 Pièges</a>
+      <a href="#/methodes">🧭 Méthodes</a>
+      <a href="#/reglages">⚙️ Réglages</a>
+      <a href="../">‹ 🏛️ Retour au Salon d’étude</a>
+    </div>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <script src="data.js?v=1"></script>
+    <script src="examens.js?v=1"></script>
+    <script src="labo.js?v=1"></script>
+    <script src="../commun/lecon.js?v=6"></script>
+    <script src="../commun/methodes.js?v=1"></script>
+    <script src="lecons.js?v=1"></script>
+    <script src="app.js?v=1"></script>
+    <script src="../commun/rang.js?v=4"></script>
+  </body>
+</html>

@@ -105,7 +105,7 @@ class Parcours(unittest.TestCase):
         """Zoom à 200 % (= fenêtre de 640 px) : pas de défilement horizontal, titre visible."""
         p = self.page
         p.set_viewport_size({"width": 640, "height": 400})
-        for path in ("/", "/pyacademie/", "/expacademie/", "/confidentialite.html"):
+        for path in ("/", "/pyacademie/", "/expacademie/", "/mathacademie/", "/confidentialite.html"):
             p.goto(self.url + path)
             p.wait_for_timeout(500)
             expect(p.locator("h1").first).to_be_visible()
