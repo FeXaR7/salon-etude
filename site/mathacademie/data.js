@@ -6,6 +6,54 @@
 
 const MODULES = [
   {
+    id: 'justifier',
+    icon: '✍️',
+    title: 'Bien justifier ses réponses',
+    ch: 'Méthode',
+    td: 'Rédaction',
+    level: 'Piégeux',
+    desc: 'Pourquoi une réponse sans justification ne vaut rien, et comment justifier dans chaque chapitre.',
+    intro: 'Un correcteur lit « 3 » comme réponse finale. Comment peut-il savoir si tu as compris ou si tu as deviné ?',
+    sections: [
+      {
+        h: 'Une réponse seule ne vaut (presque) rien',
+        p: 'À l’examen MAT1, la consigne est claire : **justifie toutes tes réponses par des calculs complets ou des explications en français**, claires, précises, concises et complètes. Le correcteur ne note pas un nombre : il note un **raisonnement**. Une bonne réponse **sans justification** vaut peu ou pas de points, car elle peut être devinée ou recopiée. À l’inverse, un raisonnement correct avec une petite faute de calcul garde la plupart des points.',
+      },
+      {
+        h: 'Les 4 ingrédients d’une bonne justification',
+        p: '**1) Pose le problème** : ce que tu cherches et ce que représentent tes objets (« sommets = cours, arête = étudiants en commun »). **2) Nomme la règle** que tu utilises (De Morgan, règle du produit, inclusion-exclusion, hypothèse de récurrence…). **3) Montre chaque étape** du calcul, sans en sauter, sans calculatrice. **4) Conclus par une phrase** qui répond à la question posée, avec l’unité (« il faut 3 créneaux »).',
+      },
+      {
+        h: 'Avant / après',
+        p: 'Compare ces deux copies pour la même question. La première est juste, mais le correcteur ne peut rien vérifier.',
+        code: 'Question : 19 personnes se serrent toutes la main. Combien de poignées de main ?\n\nCopie A : 171',
+        out: 'Copie B :\nUne poignée de main correspond à une paire de personnes : l’ordre ne compte pas\net une personne ne se serre pas la main. C’est donc une combinaison de 2 parmi 19 :\nC(19,2) = 19 · 18 / 2 = 171.\nIl y a 171 poignées de main.',
+        predict: true,
+      },
+      {
+        h: 'Si une information manque',
+        p: 'La consigne de l’examen le dit : si une question te semble ambiguë, **prends une décision cohérente, écris-la** (« je suppose que les chaises sont distinctes ») et vérifie que ta réponse la respecte. Une hypothèse écrite est une justification ; une hypothèse cachée est une erreur.',
+      },
+      {
+        h: 'Dans la mesure du possible',
+        p: 'Tu n’as pas toujours le temps de tout rédiger. Priorités : (1) la **règle** ou la **formule** utilisée, (2) le **calcul** posé, (3) la **phrase de conclusion**. Même incomplète, une justification courte rapporte des points ; un résultat nu n’en rapporte presque aucun.',
+      },
+    ],
+    pieges: [
+      'Écrire seulement le résultat final : le correcteur ne peut pas te donner les points du raisonnement.',
+      'Sauter des étapes « évidentes » : ce qui est évident pour toi doit quand même être écrit.',
+      'Oublier la phrase de conclusion qui répond **à la question posée**.',
+      'Utiliser une formule sans dire **pourquoi** elle s’applique (ordre ? répétitions ?).',
+      'Garder une hypothèse dans ta tête au lieu de l’écrire.',
+    ],
+    exam: 'Chaque question : poser le problème, nommer la règle, montrer le calcul, conclure par une phrase. Le brouillon n’est **pas** lu : tout doit être au net.',
+    recall: {
+      q: 'Quels sont les 4 ingrédients d’une bonne justification ?',
+      a: '1) Poser le problème (ce que représentent les objets) ; 2) nommer la règle utilisée ; 3) montrer chaque étape du calcul ; 4) conclure par une phrase qui répond à la question.',
+    },
+  },
+
+  {
     id: 'logique',
     icon: '🔣',
     title: 'Algèbre booléenne',
@@ -50,6 +98,13 @@ const MODULES = [
         p: 'Une **forme normale disjonctive (FND)** est une disjonction (∨) de conjonctions (∧) : on la lit dans la table de vérité en prenant **chaque ligne vraie**. Une **forme normale conjonctive (FNC)** est une conjonction (∧) de disjonctions (∨) : on part de **chaque ligne fausse** et on la nie.',
         code: 'Donne la FND de p ⊕ q.',
         out: 'Lignes vraies : (p=V, q=F) et (p=F, q=V) → (p ∧ ¬q) ∨ (¬p ∧ q).',
+        predict: true,
+      },
+      {
+        h: 'Comment justifier à l’examen',
+        p: 'Pour une équivalence : soit une **table de vérité complète** (toutes les lignes, une colonne par sous-formule), soit une **suite d’équivalences** où chaque ligne cite sa règle. Pour une non-équivalence, **un contre-exemple** suffit : donne les valeurs de p, q, r et calcule les deux formules.',
+        code: 'Montre que ¬(p ⇒ q) n’est pas équivalente à ¬p ⇒ ¬q.',
+        out: 'Contre-exemple : p = V et q = V.\n¬(p ⇒ q) = ¬(V ⇒ V) = ¬V = F\n¬p ⇒ ¬q = F ⇒ F = V\nLes deux formules n’ont pas la même valeur pour p = V, q = V :\nelles ne sont donc pas logiquement équivalentes.',
         predict: true,
       },
     ],
@@ -106,6 +161,13 @@ const MODULES = [
       {
         h: 'Produit cartésien',
         p: '**A × B** = {(a, b) | a ∈ A et b ∈ B} : l’ensemble des **couples ordonnés**. |A × B| = |A| · |B|. Attention : (1, 2) ≠ (2, 1) alors que {1, 2} = {2, 1}.',
+      },
+      {
+        h: 'Comment justifier à l’examen',
+        p: 'Pour A ∖ B : dis **quels éléments** de A sont dans B **et pourquoi** (« 8 mod 5 = 3 »). Pour les intervalles : écris d’abord C ∩ D (ou C ∪ D), puis applique la définition (C Δ D = (C ∪ D) ∖ (C ∩ D)) et explique chaque crochet.',
+        code: 'A = {0, 1, 2, 3, 5, 8, 13}, B = {n ∈ ℤ | n mod 5 = 3}. Justifie A ∖ B.',
+        out: 'Dans A, les éléments de reste 3 par 5 sont 3 (3 = 5·0 + 3), 8 (8 = 5·1 + 3) et 13 (13 = 5·2 + 3).\nLes autres ont un reste différent (0, 1, 2, 0).\nDonc A ∖ B = {0, 1, 2, 5}.',
+        predict: true,
       },
     ],
     pieges: [
@@ -164,6 +226,13 @@ const MODULES = [
         p: 'Une **coloration** donne une couleur à chaque sommet de sorte que **deux sommets adjacents aient des couleurs différentes**. Le **nombre chromatique** χ(G) est le **minimum** de couleurs nécessaires. Pour le prouver : (1) **une coloration** avec k couleurs montre χ ≤ k ; (2) **un obstacle** montre χ ≥ k, par exemple un **triangle** (χ ≥ 3), un cycle impair (χ ≥ 3) ou K₄ (χ ≥ 4). Théorème des 4 couleurs : un graphe **planaire** a χ ≤ 4.',
         code: 'Examens de 7 cours ; deux cours avec des étudiants communs ne peuvent pas avoir lieu en même temps.\nComment trouver le nombre minimum de créneaux ?',
         out: '1. Sommets = cours, arête = étudiants en commun.\n2. Le nombre de créneaux = χ(G).\n3. Donne une coloration avec k couleurs (→ χ ≤ k).\n4. Trouve un triangle / un cycle impair / un K₄ qui force k couleurs (→ χ ≥ k).\nConclusion : χ(G) = k créneaux.',
+        predict: true,
+      },
+      {
+        h: 'Comment justifier à l’examen',
+        p: 'Trois parties obligatoires : (1) la **modélisation** (sommets = …, arête = …, couleur = …), (2) une **coloration explicite** avec k couleurs (χ ≤ k), (3) un **obstacle nommé** qui empêche k − 1 couleurs (χ ≥ k). Puis une phrase de conclusion dans les mots de l’énoncé.',
+        code: 'Rédige la conclusion d’un exercice de coloration où χ(G) = 3.',
+        out: 'Coloration : couleur 1 = {maths, info}, 2 = {physique, histoire}, 3 = {chimie, bio} → χ ≤ 3.\nMaths, physique et chimie sont reliés deux à deux (triangle) → χ ≥ 3.\nDonc χ(G) = 3 : il faut prévoir au minimum 3 créneaux horaires.',
         predict: true,
       },
     ],
@@ -231,6 +300,13 @@ const MODULES = [
         h: 'Triangle de Pascal et binôme de Newton',
         p: '**Cₙᵏ = Cₙ₋₁ᵏ⁻¹ + Cₙ₋₁ᵏ** : chaque nombre du triangle de Pascal est la somme des deux au-dessus. **Binôme** : (a + b)ⁿ = Σₖ₌₀ⁿ Cₙᵏ aⁿ⁻ᵏ bᵏ. Ex. : (a + b)³ = a³ + 3a²b + 3ab² + b³. Avec a = b = 1 : Σ Cₙᵏ = 2ⁿ.',
       },
+      {
+        h: 'Comment justifier à l’examen',
+        p: '**Une phrase par facteur** : dis ce que tu choisis, parmi quoi, et si l’ordre compte. Justifie le choix de la formule (« l’ordre compte et sans répétition, donc arrangement »). Pour un Venn, montre le calcul de **chaque zone**, du centre vers l’extérieur.',
+        code: '19 personnes en file pour une photo, une personne précise au centre. Justifie.',
+        out: 'La place du centre est imposée : 1 seule façon pour cette personne.\nIl reste 18 personnes pour 18 places distinctes, l’ordre compte : 18! permutations.\nPar la règle du produit : 1 · 18! = 18! façons.',
+        predict: true,
+      },
     ],
     pieges: [
       'Ordre important → arrangement (Aₙᵏ) ; ordre sans importance → combinaison (Cₙᵏ). C’est l’erreur n° 1.',
@@ -296,6 +372,13 @@ const MODULES = [
       {
         h: 'Récurrence et autres objets',
         p: 'La récurrence prouve aussi des inégalités (2ⁿ > n), des divisibilités (3 | n³ − n) ou des propriétés de constructions (pavage d’un plateau 2ⁿ × 2ⁿ avec des triominos). Le schéma ne change pas : base, hypothèse, déduction, conclusion.',
+      },
+      {
+        h: 'Comment justifier à l’examen',
+        p: 'La preuve **est** la justification : chaque étape doit apparaître (initialisation calculée, HR écrite, P(k + 1) écrit, utilisation de l’HR **signalée**, conclusion). Écris « par HR » à la ligne où tu l’utilises : le correcteur le cherche.',
+        code: 'Quelle ligne doit contenir la mention « par HR » ?',
+        out: 'Celle où tu remplaces la somme jusqu’à k par la formule supposée vraie :\nΣᵢ₌₁ᵏ⁺¹ aᵢ = Σᵢ₌₁ᵏ aᵢ + aₖ₊₁ = (formule de P(k)) + aₖ₊₁   ← par HR',
+        predict: true,
       },
     ],
     pieges: [
@@ -369,6 +452,10 @@ const CARDS = [
   { m: 'recurrence', q: 'Suite de Fibonacci ?', a: 'F₀ = 0, F₁ = 1, Fₙ = Fₙ₋₁ + Fₙ₋₂.' },
   { m: 'recurrence', q: 'Σᵢ₌₁ⁿ i = ?', a: 'n(n + 1)/2' },
   { m: 'recurrence', q: 'Σᵢ₌₁ⁿ (2i − 1) = ?', a: 'n² (somme des n premiers impairs).' },
+  { m: 'justifier', q: 'Que vaut une bonne réponse sans justification à l’examen ?', a: 'Peu ou rien : le correcteur note le raisonnement, pas le résultat.' },
+  { m: 'justifier', q: 'Les 4 ingrédients d’une justification ?', a: 'Poser le problème, nommer la règle, montrer le calcul, conclure par une phrase.' },
+  { m: 'justifier', q: 'Que faire si une information manque dans l’énoncé ?', a: 'Prendre une décision cohérente, l’écrire, et vérifier que la réponse la respecte.' },
+  { m: 'justifier', q: 'Le brouillon est-il lu à l’examen ?', a: 'Non : tout doit être rédigé au net.' },
 ];
 
 // t : 'qcm' (une réponse), 'qrm' (plusieurs), 'cmd' (réponse à taper : ok = réponses acceptées, après normalisation des espaces).
@@ -423,6 +510,11 @@ const QUIZ = [
   { m: 'recurrence', t: 'qcm', q: 'Pour Σᵢ₌₁ᵏ⁺¹ aᵢ, la première étape de calcul est…', c: ['développer toute la somme', 'isoler le dernier terme aₖ₊₁', 'remplacer k par n'], a: [1], e: 'Σᵢ₌₁ᵏ⁺¹ aᵢ = Σᵢ₌₁ᵏ aᵢ + aₖ₊₁, puis on applique l’hypothèse.' },
   { m: 'recurrence', t: 'cmd', q: 'Σᵢ₌₁¹⁰⁰ i = ?', ok: ['5050'], e: '100 · 101 / 2 = 5050.' },
   { m: 'recurrence', t: 'qcm', q: '2/2ᵏ est égal à…', c: ['1/2ᵏ', '1/2ᵏ⁻¹', '1/2ᵏ⁺¹', '2ᵏ⁻¹'], a: [1], e: '2/2ᵏ = 2¹⁻ᵏ = 1/2ᵏ⁻¹.' },
+  { m: 'justifier', t: 'qcm', f: 1, q: 'Un élève écrit seulement « 171 » (la bonne réponse). Que vaut sa réponse ?', c: ['Tous les points', 'Peu ou pas de points', 'La moitié des points d’office'], a: [1], e: 'Sans calcul ni explication, le correcteur ne peut pas vérifier le raisonnement.' },
+  { m: 'justifier', t: 'qrm', q: 'Que doit contenir une bonne justification ?', c: ['La règle ou la formule utilisée', 'Chaque étape du calcul', 'Une phrase de conclusion', 'Le résultat de la calculatrice'], a: [0, 1, 2], e: 'La calculatrice est interdite ; les trois autres sont indispensables.' },
+  { m: 'justifier', t: 'qcm', q: 'Un raisonnement juste avec une petite faute de calcul…', c: ['vaut 0', 'garde la plupart des points', 'vaut autant qu’une réponse nue'], a: [1], e: 'Le raisonnement est ce qui est noté en priorité.' },
+  { m: 'justifier', t: 'qcm', q: 'Pour prouver que deux formules ne sont PAS équivalentes, il suffit…', c: ['de le dire', 'd’un contre-exemple : des valeurs de p, q, r et les deux calculs', 'de la moitié de la table de vérité'], a: [1], e: 'Un seul contre-exemple, calculé, suffit.' },
+  { m: 'justifier', t: 'qrm', f: 1, q: 'Pour justifier χ(G) = 3, il faut…', c: ['la modélisation (sommets, arêtes)', 'une coloration à 3 couleurs', 'un obstacle (triangle…) qui empêche 2 couleurs', 'seulement le nombre 3'], a: [0, 1, 2], e: 'Le nombre seul ne prouve rien.' },
 ];
 
 // Raisonnements erronés classiques (d'après l'annexe A du syllabus) et erreurs fréquentes.
@@ -519,11 +611,22 @@ const ERRORS = [
   },
 ];
 
+ERRORS.push({
+  id: 'sans-justif',
+  name: 'Réponse sans justification',
+  msg: 'un résultat nu ne rapporte presque rien',
+  why: 'Le correcteur note le **raisonnement**. Sans calcul ni phrase, il ne peut pas savoir si tu as compris, deviné ou recopié.',
+  bad: 'Q4 : 3',
+  fix: 'Q4 : sommets = cours, arête = étudiants en commun.\nColoration à 3 couleurs : {…}, {…}, {…} → χ ≤ 3.\nTriangle maths – physique – chimie → χ ≥ 3.\nIl faut donc au minimum 3 créneaux.',
+  tip: 'Pose, nomme la règle, calcule, conclus par une phrase.',
+});
+
 const EXOS = [];
 
 // Programme MAT1 (d'après le syllabus et le format de l'examen de janvier 2026).
 const DEV1 = {
   map: [
+    { ch: '0 · Bien justifier', td: 'Méthode', what: 'Poser, nommer la règle, calculer, conclure : sans justification, une réponse ne vaut rien', mods: ['justifier'] },
     { ch: '1 · Algèbre booléenne', td: 'Syllabus p. 1-30', what: 'Opérateurs, tables de vérité, De Morgan, négations, formes normales', mods: ['logique'] },
     { ch: '2 · Théorie des ensembles', td: 'p. 31-54', what: 'Extension/compréhension, ∪ ∩ ∖ Δ, parties, produit cartésien, intervalles', mods: ['ensembles'] },
     { ch: '3 · Théorie des graphes', td: 'p. 55-84', what: 'Degrés, chemins, connexité, arbres, Euler, distances, coloration', mods: ['graphes'] },

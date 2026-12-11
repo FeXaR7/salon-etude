@@ -36,7 +36,7 @@ function tlab(id) {
 }
 tlab.after = id => (id === 'outils' ? toolsView.after() : LB && mxRestore(LB));
 function labResHTML() {
-  return `<p class="exq-res"><b>Score : <span id="labScore"></span></b></p>${mqResult(LB.Q, 0, LB.res, 'L0', LB.self)}`;
+  return `<p class="exq-res"><b>Score : <span id="labScore"></span></b></p>${mqResult(LB.Q, 0, LB.res, 'L0', LB.self)}<p class="muted small">✍️ Compare ta rédaction à la correction : à l’examen, c’est la justification qui rapporte les points, pas seulement le résultat.</p>`;
 }
 function labCheck() {
   LB.res = mqGrade(LB.Q, 0, 'L', LB.ans);

@@ -137,6 +137,15 @@ VIZ.domino = {
 };
 
 const LESSON_EXTRA = {
+  justifier: {
+    situation: 'Au travail aussi, « ça marche » ne suffit pas : un collègue relira ton code ou ton calcul. Une justification claire lui permet de vérifier, et à toi de repérer tes propres erreurs.',
+    essentiel: [
+      'Une réponse sans justification ne vaut presque rien à l’examen.',
+      'Poser le problème, nommer la règle, montrer le calcul, conclure par une phrase.',
+      'Une hypothèse doit être écrite, pas gardée en tête.',
+      'Le brouillon n’est pas lu : tout au net.',
+    ],
+  },
   logique: {
     viz: [[1, 'verite']],
     situation: 'Une condition `if (age >= 18 && !banni)` dans un programme, c’est de la logique booléenne. Nier une condition sans se tromper (De Morgan) évite des bugs.',

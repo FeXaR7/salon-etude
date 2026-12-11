@@ -569,6 +569,7 @@ function home() {
     ${stat('🧮', `${cmdOk()}/${cmdIds().length}`, 'calculs réussis', '#/quiz/commandes')}
   </div>
   <a class="card exam-promo" href="#/examens"><span class="mod-ico">📝</span><div><h2 class="h3">Examens blancs MAT1</h2><p class="muted small">7 questions sur 30 en 3 heures, au format de l’examen de janvier 2026. Nouvelles données à chaque tirage.</p></div><span class="chip">${bestExam()}</span></a>
+  <a class="card exam-promo" href="#/cours/justifier"><span class="mod-ico">✍️</span><div><h2 class="h3">Justifie toutes tes réponses</h2><p class="muted small">À l’examen, une bonne réponse sans justification ne vaut presque rien : le correcteur note ton raisonnement. Apprends à poser, nommer la règle, calculer et conclure.</p></div><span class="chip">La leçon →</span></a>
   <div class="card dev1-card"><div><p class="eyebrow muted">Cours MAT1</p><h2 class="h3">🎯 Pièges classiques : ${fragOk()}/${fragIds().length}</h2>
     <span class="bar"><span style="width:${(fragOk() / fragIds().length) * 100}%"></span></span>
     <p class="muted small">Les erreurs les plus fréquentes à l’examen, et le programme du cours.</p></div>
