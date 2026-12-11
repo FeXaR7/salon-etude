@@ -3,9 +3,9 @@
 ## 1. Objectif
 Le Salon d'étude est un site statique qui regroupe un hub, PyAcadémie, ExpAcadémie et MathAcadémie. Il est servi par `server.py` et doit respecter « le plus possible » le prompt qualité (sécurité, RGPD, accessibilité, performance, SEO, CI). « Terminé » veut dire : CI verte sur `main`, cases applicables cochées dans `CHECKLIST.md`, et aucun serveur local laissé ouvert.
 
-## 2. État actuel (dernière action : 2026-12-11 15:03 +01:00, commit `4f839a3`)
+## 2. État actuel (dernière action : 2026-12-11 15:35 +01:00, commit `40638e4`)
 - **Fonctionne :**
-  - CI GitHub Actions : vérifier `4f839a3` avec `gh run list` (en cours à l’écriture) ; Lighthouse mesure aussi `mathacademie/` (lint ruff, `node --check`, pip-audit, 20 tests unittest + Playwright, Lighthouse avec accessibilité à 100) ;
+  - CI GitHub Actions verte sur `4f839a3` et `e2c8a67` ; vérifier `40638e4` avec `gh run list` ; Lighthouse mesure aussi `mathacademie/` (lint ruff, `node --check`, pip-audit, 20 tests unittest + Playwright, Lighthouse avec accessibilité à 100) ;
   - `main` est synchronisé avec `origin/main` ;
   - aucun processus n'écoute sur les ports 8300 ni 8301.
 - **Partiel, assumé :**
@@ -57,6 +57,7 @@ git diff 1d3c9a7~1 4f839a3 --stat
 - `48daa06`…`55f46fc` : mises à jour de ce fichier.
 - `e4e3bf6` : `methodes.js` + route `methodes` dans `VIEWS` des deux `app.js`, lien dans le dock et le menu Plus, `app.js?v=` incrémenté. Les routes de l’examen diffèrent : `#/examen` (Py) / `#/examens` (Exp, Math).
 - `4f839a3` : MathAcadémie ajoutée (dossier `site\mathacademie\`) ; carte et onglet « mat » du classement sur l’accueil ; `rang.js` envoie `mat`, `server.py` l’enregistre ; tests serveur et e2e mis à jour ; licence CC BY-NC-SA du syllabus MAT1 citée dans `confidentialite.html`, le programme et le README ; Lighthouse mesure `mathacademie/`. Vérifié : 25 routes sans erreur, 2 100 tirages des générateurs corrigés à 100 % avec la bonne réponse.
+- `40638e4` : cours de récurrence (`data.js`, module `recurrence`) : 3 sections « Étape 1 · Initialisation », « Étape 2 · Hérédité », « Étape 3 · Démonstration et conclusion » + modèle de rédaction, et un piège sur l’HR (un k ≥ n₀, pas « k ≤ n »). Le schéma dominos reste après « Le principe de récurrence ».
 
 ## 5. Tentatives échouées (ne pas refaire)
 - **`import anthropic` au démarrage du serveur :** il prenait plus de 15 s et faisait planter le lancement chez un ami (« anthropic » manquant). L'import n'a lieu que si une clé est définie.
