@@ -976,6 +976,9 @@ function qWhy(q, typed) {
   if (q.t === 'qcm' && q.w?.[sel[0]]) return `Tu as choisi « ${md(c[sel[0]])} ». ${md(q.w[sel[0]])}`;
   if (q.t === 'qcm')
     return `Tu as choisi « ${md(c[sel[0]])} », mais la bonne réponse est « ${md(c[good[0]])} ». Relis la question : quel mot ou quelle règle t’a fait choisir ta réponse ?`;
+  const bad = c.map((_, k) => k).filter(k => good.includes(k) !== sel.includes(k));
+  if (q.w)
+    return `Chaque proposition se juge seule. Voici celles que tu as mal jugées :<ul>${bad.map(k => `<li>« ${md(c[k])} » — ${sel.includes(k) ? 'cochée à tort' : 'oubliée'} : ${md(q.w[k])}</li>`).join('')}</ul>`;
   return `${diagCheck(sel, good, c.map(md))} Dans une question à plusieurs réponses, chaque proposition se juge seule : vraie ou fausse ?`;
 }
 function qCheck() {
@@ -1028,7 +1031,7 @@ function qCheck() {
   }
   const why = ok ? '' : qWhy(q, typed);
   $('#qfb').innerHTML =
-    `<div class="fb ${ok ? 'ok' : 'ko'}"><b>${ok ? '✓ Correct.' : '✗ Incorrect.'}</b>${why ? `<p class="why">💡 ${why}</p>` : ''}${q.t === 'cmd' && !ok ? `<p>Réponse attendue : <code>${esc(q.ok[0])}</code></p>` : ''}<p>${ok ? '' : '<b>Explication : </b>'}${md(q.e)}</p>${ok ? '' : '<p class="small muted">Avant de continuer : à quel endroit ton raisonnement a-t-il dévié ? La question est ajoutée à « Mes erreurs ».</p>'}</div>`;
+    `<div class="fb ${ok ? 'ok' : 'ko'}"><b>${ok ? '✓ Correct.' : '✗ Incorrect.'}</b>${why ? `<div class="why">💡 ${why}</div>` : ''}${q.t === 'cmd' && !ok ? `<p>Réponse attendue : <code>${esc(q.ok[0])}</code></p>` : ''}<p>${ok ? '' : '<b>Explication : </b>'}${md(q.e)}</p>${ok ? '' : '<p class="small muted">Avant de continuer : à quel endroit ton raisonnement a-t-il dévié ? La question est ajoutée à « Mes erreurs ».</p>'}</div>`;
   $('#qbtn').textContent = QZ.pos + 1 < QZ.ids.length ? 'Question suivante →' : 'Voir le bilan';
   updateChrome();
 }
