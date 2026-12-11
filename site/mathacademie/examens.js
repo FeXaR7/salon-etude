@@ -37,12 +37,26 @@ function fact(n) {
 }
 const nCk = (n, k) => (k < 0n || k > n ? 0n : fact(n) / (fact(k) * fact(n - k)));
 const nAk = (n, k) => (k < 0n || k > n ? 0n : fact(n) / fact(n - k));
+// Valeur d'une réponse tapée : accepte un calcul en chaîne « a = b = 9999 ».
+// Chaque morceau calculable doit valoir la même chose ; le texte (« x = ») est ignoré.
+function calcAns(src) {
+  const segs = String(src ?? '').split(/[=≡]/).map(calc).filter(v => v != null);
+  return segs.length && segs.every(v => v === segs.at(-1)) ? segs.at(-1) : null;
+}
+// Pour les ensembles et intervalles : on garde ce qui suit le dernier « = ».
+const afterEq = v => String(v ?? '').split('=').at(-1);
+const SUPS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
 function calc(src) {
   const s = String(src)
-    .replace(/[−–]/g, '-')
-    .replace(/[·×]/g, '*')
+    .replace(/[−–—]/g, '-')
+    .replace(/[·×∙⋅]|\*\*?(?!\*)/g, m => (m === '**' ? '^' : '*'))
+    .replace(/[÷:]/g, '/')
+    .replace(/mod/gi, '%')
+    .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, m => '^' + [...m].map(c => SUPS.indexOf(c)).join(''))
     .replace(/\s+/g, '')
-    .replace(/(\d)\.(?=\d{3}\b)/g, '$1');
+    .replace(/(\d)[xX](?=[\d(])/g, '$1*')
+    .replace(/(\d)[.'’](?=\d{3}\b)/g, '$1')
+    .replace(/\.$/, '');
   let i = 0;
   const peek = () => s[i],
     fail = () => {
@@ -113,6 +127,11 @@ function calc(src) {
         const d = unary();
         if (d === 0n || v % d) fail();
         v /= d;
+      } else if (peek() === '%') {
+        i++;
+        const d = unary();
+        if (d <= 0n) fail();
+        v = ((v % d) + d) % d;
       } else if (peek() === '(' || /[\dCA]/.test(peek() || '')) v *= unary();
       else return v;
     }
@@ -583,9 +602,9 @@ function mqGrade(Q, qi, pre, ans) {
     const v = ans[`${pre}${qi}_${pi}`];
     let ok = false,
       got = 0;
-    if (p.kind === 'num') ok = calc(v) === p.ans;
-    else if (p.kind === 'set') ok = !!String(v || '').trim() && sameSet(parseSet(v), p.ans);
-    else if (p.kind === 'int') ok = sameUnion(parseIntervals(v || ''), p.ans, p.lo, p.hi);
+    if (p.kind === 'num') ok = calcAns(v) === p.ans;
+    else if (p.kind === 'set') ok = !!afterEq(v).trim() && sameSet(parseSet(afterEq(v)), p.ans);
+    else if (p.kind === 'int') ok = sameUnion(parseIntervals(afterEq(v)), p.ans, p.lo, p.hi);
     if (p.kind === 'check') {
       const sel = v || [];
       got = sel.length ? (p.pts * p.c.filter((_, k) => sel.includes(k) === p.ans.includes(k)).length) / p.c.length : 0;

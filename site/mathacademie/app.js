@@ -606,11 +606,13 @@ const normCmd = v =>
     .replace(/[·×]/g, '*')
     .replace(/\s+/g, '');
 const sameAns = (ok, typed) => {
-  const n = calc(typed);
+  const n = calcAns(typed),
+    last = afterEq(typed);
   return (
     ok.map(normCmd).includes(normCmd(typed)) ||
+    ok.map(normCmd).includes(normCmd(last)) ||
     (n != null && ok.some(o => calc(o) === n)) ||
-    (/\{/.test(typed) && ok.some(o => /\{/.test(o) && sameSet(parseSet(o), parseSet(typed))))
+    (/\{/.test(last) && ok.some(o => /\{/.test(o) && sameSet(parseSet(o), parseSet(last))))
   );
 };
 function planCard() {
