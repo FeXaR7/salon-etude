@@ -273,6 +273,20 @@ const MODULES = [
         p: 'Pour prouver qu’une propriété P(n) est vraie pour tout n ≥ n₀ : (1) **Cas de base** : montrer P(n₀). (2) **Hérédité** : pour un k ≥ n₀ quelconque, **supposer P(k)** (l’**hypothèse de récurrence**) et en **déduire P(k + 1)**. (3) **Conclusion** : par le principe de récurrence, P(n) est vraie pour tout n ≥ n₀. C’est l’image de l’échelle infinie ou des dominos.',
       },
       {
+        h: 'Étape 1 · Initialisation',
+        p: 'On vérifie que P(n₀) est vraie pour la **première valeur** n₀ (souvent n₀ = 1). On calcule **séparément** le membre de gauche et le membre de droite, puis on constate qu’ils sont égaux. Sans cette étape, la preuve ne vaut rien : c’est le premier domino.',
+      },
+      {
+        h: 'Étape 2 · Hérédité',
+        p: 'On choisit un entier k ≥ n₀ **quelconque** et on **suppose** que P(k) est vraie : c’est l’**hypothèse de récurrence (HR)**. Le but est de **démontrer** que P(k + 1) est alors vraie aussi. Écris P(k + 1) noir sur blanc (remplace n par k + 1 partout) : c’est l’endroit où tu dois arriver.',
+      },
+      {
+        h: 'Étape 3 · Démonstration et conclusion',
+        p: 'On part du **membre de gauche de P(k + 1)**, on y fait apparaître P(k) (pour une somme : on isole le dernier terme), on **remplace grâce à l’HR**, puis on calcule jusqu’à obtenir **exactement le membre de droite** de P(k + 1). On conclut : P(n₀) est vraie, et P(k) vraie entraîne P(k + 1) vraie ; donc, par le principe de récurrence, P(n) est vraie pour tout n ≥ n₀. **CQFD** (ce qu’il fallait démontrer).',
+        code: 'Modèle de rédaction à recopier à l’examen.\nP(n) : « … » pour tout n ≥ n₀.',
+        out: '1) Initialisation (n = n₀)\n   Membre de gauche : …   Membre de droite : …   → égaux, P(n₀) est vraie.\n\n2) Hérédité\n   Soit k ≥ n₀. Supposons P(k) vraie (HR) : …\n   Montrons P(k + 1) : …\n\n3) Démonstration\n   Membre de gauche de P(k + 1) = … (on fait apparaître P(k))\n                               = … (par HR)\n                               = … = membre de droite de P(k + 1).\n\nConclusion : par le principe de récurrence, P(n) est vraie pour tout n ≥ n₀. CQFD',
+      },
+      {
         h: 'Prouver une identité de somme',
         p: 'Méthode type : écrire P(k + 1), **isoler le dernier terme** de la somme : Σᵢ₌₁ᵏ⁺¹ aᵢ = (Σᵢ₌₁ᵏ aᵢ) + aₖ₊₁, **remplacer** la somme jusqu’à k grâce à l’hypothèse, puis **calculer** jusqu’à obtenir le membre de droite de P(k + 1).',
         code: 'Montre que Σᵢ₌₁ⁿ 1/2ⁱ⁻¹ = 2 − 1/2ⁿ⁻¹ pour tout n ≥ 1.',
@@ -286,6 +300,7 @@ const MODULES = [
     ],
     pieges: [
       'Ne **suppose pas** ce que tu dois prouver : l’hypothèse porte sur k, le but sur k + 1.',
+      'L’HR porte sur **un** k ≥ n₀ quelconque, pas sur « k ≤ n » : n est la variable de l’énoncé, k sert seulement à faire le pas de k à k + 1.',
       'Le cas de base **doit** être vérifié par un calcul (gauche et droite séparément).',
       'Écris clairement P(k + 1) **avant** de calculer : ça indique où tu dois arriver.',
       'Attention aux exposants : 1/2ᵏ⁻¹ = 2/2ᵏ.',
