@@ -973,6 +973,7 @@ function qWhy(q, typed) {
     return e == null ? '' : diagNum(typed, e, isMod(q));
   }
   if (!sel.length) return 'Tu n’as rien sélectionné.';
+  if (q.t === 'qcm' && q.w?.[sel[0]]) return `Tu as choisi « ${md(c[sel[0]])} ». ${md(q.w[sel[0]])}`;
   if (q.t === 'qcm')
     return `Tu as choisi « ${md(c[sel[0]])} », mais la bonne réponse est « ${md(c[good[0]])} ». Relis la question : quel mot ou quelle règle t’a fait choisir ta réponse ?`;
   return `${diagCheck(sel, good, c.map(md))} Dans une question à plusieurs réponses, chaque proposition se juge seule : vraie ou fausse ?`;
