@@ -461,7 +461,13 @@ function toLab(i) {
 
 // ---------- routeur ----------
 const methodes = () => methodesView({ cartes: '#/cartes', quiz: '#/quiz', examen: '#/examens', erreurs: '#/quiz/erreurs', labo: '#/labo' });
+const formulaire = () =>
+  `<h1>📐 Formulaire</h1><p class="muted">Les notions clés à connaître par cœur, de l’algèbre du secondaire aux sommes de récurrence. Les équivalences logiques ont toutes été vérifiées par table de vérité.</p>
+  <input class="input" type="search" placeholder="Chercher une formule (ex. Morgan, ²)…" aria-label="Chercher une formule" oninput="document.querySelectorAll('.fx-row').forEach(r=>r.hidden=!r.textContent.toLowerCase().includes(this.value.toLowerCase()))">
+  ${FORMULES.map(([ico, t, L]) => `<section class="card fx"><h2 class="h3">${ico} ${t}</h2><div class="tbl-scroll"><table class="fx-tbl">${L.map(([f, e]) => `<tr class="fx-row"><td><code>${esc(f)}</code></td><td class="muted small">${esc(e)}</td></tr>`).join('')}</table></div></section>`).join('')}
+  <p class="muted small">Pour t’entraîner : <a href="#/cours/algebre">Rappels d’algèbre</a> · <a href="#/labo/outils">vérifier une équivalence</a> · <a href="#/cartes">flashcards</a>.</p>`;
 const VIEWS = {
+  formulaire,
   methodes,
   home,
   programme: dev1,
@@ -490,7 +496,7 @@ function render() {
     .forEach(a => a.classList.toggle('on', a.dataset.r === name));
   $('.more').classList.toggle(
     'on',
-    ['programme', 'labo', 'examens', 'erreurs', 'reglages', 'methodes'].includes(name),
+    ['programme', 'labo', 'examens', 'erreurs', 'reglages', 'methodes', 'formulaire'].includes(name),
   );
   document.body.dataset.route = name;
   if (name !== 'examen') ED = ED === 'exam' ? null : ED;
@@ -702,7 +708,7 @@ function dev1() {
 function cours(id) {
   const m = modOf(id);
   if (!m)
-    return `<h1>📚 Cours</h1><p class="muted">Le cours MAT1 en ${MODULES.length} chapitres, dans l’ordre du syllabus. <a href="#/programme">Voir la carte de la matière →</a></p>
+    return `<h1>📚 Cours</h1><p class="muted">Le cours MAT1 en ${MODULES.length} chapitres, dans l’ordre du syllabus. <a href="#/programme">Voir la carte de la matière →</a> · <a href="#/formulaire">📐 Formulaire des notions clés →</a></p>
     <div class="grid">${MODULES.map(
       (
         x,
