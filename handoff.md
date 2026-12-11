@@ -3,9 +3,9 @@
 ## 1. Objectif
 Le Salon d'étude est un site statique qui regroupe un hub, PyAcadémie, ExpAcadémie et MathAcadémie. Il est servi par `server.py` et doit respecter « le plus possible » le prompt qualité (sécurité, RGPD, accessibilité, performance, SEO, CI). « Terminé » veut dire : CI verte sur `main`, cases applicables cochées dans `CHECKLIST.md`, et aucun serveur local laissé ouvert.
 
-## 2. État actuel (dernière action : 2026-12-11 16:31 +01:00, commit `ba2da72`)
+## 2. État actuel (dernière action : 2026-12-11 16:33 +01:00, commit `efb77e1`)
 - **Fonctionne :**
-  - CI GitHub Actions verte sur `4f839a3` et `e2c8a67` ; vérifier `ba2da72` avec `gh run list` ; Lighthouse mesure aussi `mathacademie/` (lint ruff, `node --check`, pip-audit, 20 tests unittest + Playwright, Lighthouse avec accessibilité à 100) ;
+  - CI GitHub Actions verte sur `4f839a3` et `e2c8a67` ; vérifier `efb77e1` avec `gh run list` ; Lighthouse mesure aussi `mathacademie/` (lint ruff, `node --check`, pip-audit, 20 tests unittest + Playwright, Lighthouse avec accessibilité à 100) ;
   - `main` est synchronisé avec `origin/main` ;
   - aucun processus n'écoute sur les ports 8300 ni 8301.
 - **Partiel, assumé :**
@@ -65,6 +65,7 @@ git diff 1d3c9a7~1 4f839a3 --stat
 - `b5eeb00` : champ facultatif `w` des QCM (`data.js`) : une raison par mauvais choix, même ordre que `c` (vide pour la bonne réponse), affichée par `qWhy`. Rempli pour 1/2 + 1/3, (a + b)² et 2ᵏ + 2ᵏ ; les autres QCM gardent le message générique.
 - `10288a5` : `w` rempli pour les 34 QCM (tout nouveau QCM doit en avoir un). Les QRM utilisent encore le diagnostic générique « oublié / coché à tort ».
 - `ba2da72` : `w` rempli aussi pour les 6 QRM : une raison par proposition (« Oui : … » si elle est vraie, « Non : … » sinon) ; `qWhy` liste les propositions oubliées ou cochées à tort avec leur raison.
+- `efb77e1` : explication de « −7 mod 5 » terminée par le résultat ; si la réponse acceptée est seulement « a = n·q + r », `qCheck` ajoute un rappel de conclure par « … mod n = r ».
 
 ## 5. Tentatives échouées (ne pas refaire)
 - **`import anthropic` au démarrage du serveur :** il prenait plus de 15 s et faisait planter le lancement chez un ami (« anthropic » manquant). L'import n'a lieu que si une clé est définie.
