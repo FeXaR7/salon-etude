@@ -3,9 +3,9 @@
 ## 1. Objectif
 Le Salon d'étude est un site statique qui regroupe un hub, PyAcadémie, ExpAcadémie et MathAcadémie. Il est servi par `server.py` et doit respecter « le plus possible » le prompt qualité (sécurité, RGPD, accessibilité, performance, SEO, CI). « Terminé » veut dire : CI verte sur `main`, cases applicables cochées dans `CHECKLIST.md`, et aucun serveur local laissé ouvert.
 
-## 2. État actuel (dernière action : 2026-12-11 15:47 +01:00, commit `22e7302`)
+## 2. État actuel (dernière action : 2026-12-11 16:10 +01:00, commit `3a8e09b`)
 - **Fonctionne :**
-  - CI GitHub Actions verte sur `4f839a3` et `e2c8a67` ; vérifier `22e7302` avec `gh run list` ; Lighthouse mesure aussi `mathacademie/` (lint ruff, `node --check`, pip-audit, 20 tests unittest + Playwright, Lighthouse avec accessibilité à 100) ;
+  - CI GitHub Actions verte sur `4f839a3` et `e2c8a67` ; vérifier `3a8e09b` avec `gh run list` ; Lighthouse mesure aussi `mathacademie/` (lint ruff, `node --check`, pip-audit, 20 tests unittest + Playwright, Lighthouse avec accessibilité à 100) ;
   - `main` est synchronisé avec `origin/main` ;
   - aucun processus n'écoute sur les ports 8300 ni 8301.
 - **Partiel, assumé :**
@@ -60,6 +60,7 @@ git diff 1d3c9a7~1 4f839a3 --stat
 - `40638e4` : cours de récurrence (`data.js`, module `recurrence`) : 3 sections « Étape 1 · Initialisation », « Étape 2 · Hérédité », « Étape 3 · Démonstration et conclusion » + modèle de rédaction, et un piège sur l’HR (un k ≥ n₀, pas « k ≤ n »). Le schéma dominos reste après « Le principe de récurrence ».
 - `3f22314` : justification des réponses. Nouveau module `justifier` (premier de `MODULES`, avec 4 cartes et 5 questions ajoutées **à la fin** de `CARDS`/`QUIZ`) ; section « Comment justifier à l’examen » à la fin de chaque chapitre ; erreur `sans-justif` (ajoutée par `ERRORS.push`) ; ligne 0 du programme ; carte sur l’accueil ; rappels dans les consignes et la correction des examens blancs (`examens.js`) et du labo (`labo.js`).
 - `22e7302` : notions clés. `FORMULES` (fin de `data.js`, 63 formules en 6 groupes ; les lignes de logique portent une paire vérifiable par table de vérité) affiché par la vue `formulaire` (`#/formulaire`, dans `app.js`, dock + menu Plus) ; nouveau module `algebre` (rappels du secondaire) avant `logique`, avec cartes et quiz ajoutés en fin de liste.
+- `3a8e09b` : correction des réponses tapées. `calcAns` (`examens.js`) découpe sur « = » et exige que tous les morceaux calculables soient égaux ; `afterEq` garde la fin pour ensembles/intervalles ; `calc` accepte ², **, x, ÷, :, mod, séparateurs de milliers. Utilisé par `mqGrade` (labo, examens) et `sameAns` (quiz, `app.js`). Vérifié : 22 cas à la main + 1 400 tirages.
 
 ## 5. Tentatives échouées (ne pas refaire)
 - **`import anthropic` au démarrage du serveur :** il prenait plus de 15 s et faisait planter le lancement chez un ami (« anthropic » manquant). L'import n'a lieu que si une clé est définie.
