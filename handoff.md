@@ -1,11 +1,11 @@
 # Handoff — Salon d'étude
 
 ## 1. Objectif
-Le Salon d'étude est un site statique qui regroupe un hub, PyAcadémie et ExpAcadémie. Il est servi par `server.py` et doit respecter « le plus possible » le prompt qualité (sécurité, RGPD, accessibilité, performance, SEO, CI). « Terminé » veut dire : CI verte sur `main`, cases applicables cochées dans `CHECKLIST.md`, et aucun serveur local laissé ouvert.
+Le Salon d'étude est un site statique qui regroupe un hub, PyAcadémie, ExpAcadémie et MathAcadémie. Il est servi par `server.py` et doit respecter « le plus possible » le prompt qualité (sécurité, RGPD, accessibilité, performance, SEO, CI). « Terminé » veut dire : CI verte sur `main`, cases applicables cochées dans `CHECKLIST.md`, et aucun serveur local laissé ouvert.
 
-## 2. État actuel (dernière action : 2026-12-10 00:08 +01:00, commit `e4e3bf6`)
+## 2. État actuel (dernière action : 2026-12-11 15:03 +01:00, commit `4f839a3`)
 - **Fonctionne :**
-  - CI GitHub Actions verte sur `f8d26a5` ; CI de `e4e3bf6` en cours à l’écriture, à vérifier avec `gh run list` (lint ruff, `node --check`, pip-audit, 20 tests unittest + Playwright, Lighthouse avec accessibilité à 100) ;
+  - CI GitHub Actions : vérifier `4f839a3` avec `gh run list` (en cours à l’écriture) ; Lighthouse mesure aussi `mathacademie/` (lint ruff, `node --check`, pip-audit, 20 tests unittest + Playwright, Lighthouse avec accessibilité à 100) ;
   - `main` est synchronisé avec `origin/main` ;
   - aucun processus n'écoute sur les ports 8300 ni 8301.
 - **Partiel, assumé :**
@@ -26,7 +26,8 @@ Racine : le dossier cloné `salon-etude\` (chemins ci-dessous relatifs).
 | `site\expacademie\labo.js` | Terminal simulé et ses raccourcis. |
 | `site\commun\lecon.js`, `lecon.css` | Moteur partagé (`codeKeys`, `lessonNextBtn`, `KBD_HELP`). |
 | `site\commun\rang.js` | Classement partagé + bandeau « C'est à MC de gérer, mon bro. » si `/api/status` ne répond plus (vérif toutes les 5 s). Chargé par les 3 pages (`?v=3`). |
-| `site\commun\methodes.js` | Page « Méthodes d’étude » (`#/methodes`) des deux académies : 100 méthodes en 7 catégories, recherche, tirage au hasard, liens vers cartes/quiz/examens. Textes reformulés à partir d’un guide PDF de l’utilisateur. |
+| `site\commun\methodes.js` | Page « Méthodes d’étude » (`#/methodes`) des deux académies : 100 méthodes en 7 catégories, recherche, tirage au hasard, liens vers cartes/quiz/examens. Textes reformulés à partir d’un guide PDF de l’utilisateur. Chargée aussi par MathAcadémie. |
+| `site\mathacademie\` | MathAcadémie (MAT1, mathématiques discrètes) : copie adaptée d’ExpAcadémie. `data.js` (5 chapitres, cartes, quiz, pièges, programme), `lecons.js` (schémas : table de vérité, Venn, coloration, Pascal, dominos), `examens.js` (générateurs aléatoires + examen blanc 7 questions /30, 3 h ; calcul exact BigInt, parseur logique, intervalles), `labo.js` (exercices générés + outils), `app.js` (textes MAT1, réponses à taper comparées par valeur). Stockage local : `mathacad-mat1`. |
 | `site\commun\polices.css`, `polices\*.woff2` | Polices hébergées localement (aucune requête vers Google). |
 | `site\confidentialite.html` | Mentions légales et politique de confidentialité. |
 | `site\robots.txt` | Interdit l'indexation. |
@@ -40,9 +41,9 @@ Racine : le dossier cloné `salon-etude\` (chemins ci-dessous relatifs).
 | `classement.json` | Données locales des pseudos. **Ignoré par git**, ne jamais le versionner. |
 
 ## 4. Changements effectués
-L'historique complet se lit avec `git log --oneline`. Référence : `e4e3bf6`. Pour voir tout le travail qualité :
+L'historique complet se lit avec `git log --oneline`. Référence : `4f839a3`. Pour voir tout le travail qualité :
 ```powershell
-git diff 1d3c9a7~1 e4e3bf6 --stat
+git diff 1d3c9a7~1 4f839a3 --stat
 ```
 - `1d3c9a7` : en-têtes de sécurité, limitation de débit, contrôle CSRF par Origin, page d'erreur générique, pas de listing de dossiers, page Confidentialité.
 - `abd810e` : CI GitHub Actions.
@@ -54,7 +55,8 @@ git diff 1d3c9a7~1 e4e3bf6 --stat
 - `48daa06` : ajout de ce `handoff.md` (anonymisé).
 - `f8d26a5` : bandeau serveur coupé dans `rang.js` ; version du script passée à `v=3` dans les 3 `index.html`. Limite : invisible pour qui ouvre le lien quand le serveur est déjà éteint (page Cloudflare).
 - `48daa06`…`55f46fc` : mises à jour de ce fichier.
-- `e4e3bf6` : `methodes.js` + route `methodes` dans `VIEWS` des deux `app.js`, lien dans le dock et le menu Plus, `app.js?v=` incrémenté. Les routes de l’examen diffèrent : `#/examen` (Py) / `#/examens` (Exp).
+- `e4e3bf6` : `methodes.js` + route `methodes` dans `VIEWS` des deux `app.js`, lien dans le dock et le menu Plus, `app.js?v=` incrémenté. Les routes de l’examen diffèrent : `#/examen` (Py) / `#/examens` (Exp, Math).
+- `4f839a3` : MathAcadémie ajoutée (dossier `site\mathacademie\`) ; carte et onglet « mat » du classement sur l’accueil ; `rang.js` envoie `mat`, `server.py` l’enregistre ; tests serveur et e2e mis à jour ; licence CC BY-NC-SA du syllabus MAT1 citée dans `confidentialite.html`, le programme et le README ; Lighthouse mesure `mathacademie/`. Vérifié : 25 routes sans erreur, 2 100 tirages des générateurs corrigés à 100 % avec la bonne réponse.
 
 ## 5. Tentatives échouées (ne pas refaire)
 - **`import anthropic` au démarrage du serveur :** il prenait plus de 15 s et faisait planter le lancement chez un ami (« anthropic » manquant). L'import n'a lieu que si une clé est définie.
