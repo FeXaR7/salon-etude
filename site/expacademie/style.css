@@ -323,7 +323,7 @@ body[data-route="examen"] main {
   gap: 6px;
   padding: 7px 9px;
   border-radius: 26px;
-  background: var(--glass);
+  background: var(--glass-strong);
   backdrop-filter: blur(30px) saturate(190%);
   -webkit-backdrop-filter: blur(30px) saturate(190%);
   border: 1px solid var(--glass-edge);
@@ -497,7 +497,7 @@ body[data-route="examen"] main {
     box-shadow: none;
     padding: 0 0 5px;
     font-size: 0.64rem;
-    color: var(--muted);
+    color: var(--text);
     backdrop-filter: none;
   }
 

@@ -452,8 +452,12 @@ body[data-route="cours"] main :is(p, li) {
     min-width: 30px;
   }
 
-  .vz-ctrl .btn {
+  .vz-ctrl {
+    gap: 4px;
+  }
+  .vz-ctrl [data-a="next"] {
     flex: 1;
+    white-space: nowrap;
   }
 }
 
