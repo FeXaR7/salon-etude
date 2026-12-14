@@ -23,7 +23,7 @@
 }
 
 .lesson-tabs a b {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .situation {
@@ -190,7 +190,7 @@
 }
 
 .vz-seg button.on {
-  background: var(--accent);
+  background: var(--accent-fill);
   color: var(--on-accent);
   border-color: transparent;
 }
@@ -245,7 +245,7 @@
 }
 
 .vz-lab {
-  background: var(--accent);
+  background: var(--accent-fill);
   color: var(--on-accent);
   font: 600 0.8rem var(--mono);
   padding: 3px 9px;
@@ -312,7 +312,7 @@
 
 .vz-cell.on .c {
   background: color-mix(in srgb, var(--accent) 22%, transparent);
-  border-color: var(--accent);
+  border-color: var(--accent-text);
 }
 
 .vz-cell.dim .c {
@@ -606,7 +606,7 @@
   display: block;
   margin-top: 4px;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 @media (max-width: 600px) {

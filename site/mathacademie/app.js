@@ -268,28 +268,11 @@ function countUp() {
     requestAnimationFrame(step);
   });
 }
-// En thème clair, assombrit la couleur d'accent jusqu'à un contraste lisible (WCAG AA) avec le blanc.
-function accentInk(hex) {
-  const lum = c => {
-    const v = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255).map(x => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
-    return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
-  };
-  const dark = document.documentElement.dataset.theme === 'dark' ||
-    (document.documentElement.dataset.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
-  let rgb = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
-  const toHex = a => '#' + a.map(x => Math.round(x).toString(16).padStart(2, '0')).join('');
-  if (dark || !/^#[0-9a-f]{6}$/i.test(hex)) return hex;
-  while (1.05 / (lum(toHex(rgb)) + 0.05) < 6 && rgb.some(x => x > 0)) rgb = rgb.map(x => x * 0.92);
-  return toHex(rgb);
-}
 function applyUI() {
   const u = S.ui,
     r = document.documentElement;
-  applyTheme(); // d'abord le thème : la couleur d'accent en dépend
-  const ink = accentInk(u.accent);
-  r.style.setProperty('--accent', ink);
-  const [R, G, B] = [1, 3, 5].map(i => parseInt(ink.slice(i, i + 2), 16) / 255);
-  r.style.setProperty('--on-accent', 0.2126 * R + 0.7152 * G + 0.0722 * B > 0.62 ? '#111' : '#fff');
+  applyTheme();
+  r.style.setProperty('--accent', u.accent); // contraste garanti par design.css
   r.style.fontSize = u.size + 'px';
   r.dataset.wall = u.wall;
   r.toggleAttribute('data-solid', !!u.solid);
@@ -319,8 +302,16 @@ function toggleTheme() {
   save();
   applyUI();
 }
-function toggleMore() {
-  $('#sheet').hidden = !$('#sheet').hidden;
+// Place le focus sur un titre : le lecteur d'écran l'annonce, le clavier repart de là.
+function showTitle(h) {
+  if (!h) return;
+  h.tabIndex = -1;
+  h.focus();
+}
+function toggleMore(open = $('#sheet').hidden) {
+  $('#sheet').hidden = !open;
+  $('.more').setAttribute('aria-expanded', open);
+  if (open) $('#sheet a').focus();
 }
 
 // ---------- coloration syntaxique Python ----------
@@ -493,14 +484,17 @@ function render() {
   v.classList.add('enter');
   document
     .querySelectorAll('nav [data-r]')
-    .forEach(a => a.classList.toggle('on', a.dataset.r === name));
+    .forEach(a => {
+      a.classList.toggle('on', a.dataset.r === name);
+      a.setAttribute('aria-current', a.dataset.r === name ? 'page' : 'false');
+    });
   $('.more').classList.toggle(
     'on',
     ['programme', 'labo', 'examens', 'erreurs', 'reglages', 'methodes', 'formulaire'].includes(name),
   );
   document.body.dataset.route = name;
   if (name !== 'examen') ED = ED === 'exam' ? null : ED;
-  $('#sheet').hidden = true;
+  toggleMore(false);
   window.scrollTo(0, 0);
   VIEWS[name].after?.(arg);
   checkBadges();
@@ -867,7 +861,7 @@ quiz.after = () => {
 };
 function quizHome() {
   const mc = (h, ico, t, d) =>
-    `<a class="card" href="${h}"><span class="mod-ico">${ico}</span><h3>${t}</h3><p class="muted small">${d}</p></a>`;
+    `<a class="card" href="${h}"><span class="mod-ico">${ico}</span><h2 class="h3">${t}</h2><p class="muted small">${d}</p></a>`;
   return `<h1>✅ Quiz</h1>
   <p class="muted">Trois formats : <span class="chip qcm">QCM</span> une seule bonne réponse, <span class="chip qrm">QRM</span> plusieurs bonnes réponses possibles, <span class="chip cmd">Calcul</span> tape le résultat (un nombre, un ensemble ou une expression comme 5!).</p>
   <div class="grid modes">
@@ -933,7 +927,7 @@ function qShow() {
   QZ.checked = false;
   el.innerHTML = `<div class="card qcard">
     <div class="qmeta"><span class="chip ${q.t}">${q.t === 'qcm' ? 'QCM · une seule réponse' : q.t === 'cmd' ? 'Calcul · tape ta réponse' : 'QRM · plusieurs réponses possibles'}</span><span class="muted small">Question ${QZ.pos + 1} / ${QZ.ids.length} · ${modOf(q.m).title}</span></div>
-    <h3>${md(q.q)}</h3>${q.code ? code(q.code, { noRun: true }) : ''}
+    <h2 class="h3">${md(q.q)}</h2>${q.code ? code(q.code, { noRun: true }) : ''}
     ${q.t === 'cmd' ? `<label class="cmdline"><span>=</span><input id="cmdIn" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ta réponse…" oninput="$('#qbtn').disabled=!this.value.trim()" onkeydown="if(event.key==='Enter'){event.preventDefault();if(!$('#qbtn').disabled)qCheck()}"></label>` : ''}
     <div class="opts">${
       q.t === 'cmd'
@@ -941,14 +935,15 @@ function qShow() {
         : shuffle(q.c.map((_, i) => i))
             .map(
               ci =>
-                `<button class="opt" data-c="${ci}" onclick="qPick(${ci},this)"><span class="key">${q.t === 'qcm' ? '○' : '☐'}</span><span>${md(q.c[ci])}</span></button>`,
+                `<button class="opt" aria-pressed="false" data-c="${ci}" onclick="qPick(${ci},this)"><span class="key" aria-hidden="true">${q.t === 'qcm' ? '○' : '☐'}</span><span>${md(q.c[ci])}</span></button>`,
             )
             .join('')
     }</div>
     ${QZ.mode === 'exam' ? '' : theoryBox(q.m, q.q + ' ' + (q.c || []).join(' '))}
-    <div id="qfb"></div>
+    <div id="qfb" role="status"></div>
     <div class="row end"><button class="btn" id="qbtn" onclick="qCheck()" disabled>Valider</button></div></div>`;
-  $('#cmdIn')?.focus();
+  if ($('#cmdIn')) $('#cmdIn').focus();
+  else if (QZ.pos) showTitle(el.querySelector('h2'));
 }
 function qPick(ci, btn) {
   if (QZ.checked) return;
@@ -958,6 +953,7 @@ function qPick(ci, btn) {
   document.querySelectorAll('.opt').forEach(b => {
     const on = QZ.sel.has(+b.dataset.c);
     b.classList.toggle('sel', on);
+    b.setAttribute('aria-pressed', on);
     b.querySelector('.key').textContent = qcm ? (on ? '●' : '○') : on ? '☑' : '☐';
   });
   $('#qbtn').disabled = !QZ.sel.size;
@@ -1022,6 +1018,8 @@ function qCheck() {
     b.disabled = true;
     if (good.has(c)) b.classList.add('good', ...(QZ.sel.has(c) ? [] : ['missed']));
     else if (QZ.sel.has(c)) b.classList.add('bad');
+    const r = good.has(c) ? (QZ.sel.has(c) ? '✓ Juste' : 'Bonne réponse') : QZ.sel.has(c) ? '✗ Faux' : '';
+    if (r) b.insertAdjacentHTML('beforeend', `<small class="opt-r">${r}</small>`);
   });
   if (q.t === 'cmd') {
     $('#cmdIn').readOnly = true;
@@ -1082,6 +1080,7 @@ function qEnd() {
   }
   ${QZ.lesson ? (p => `<div class="card center"><p>Pratique de la leçon : <b>${p.done}/${p.total}</b> réussis${p.done === p.total ? ' · <span class="okc">leçon validée 🎓</span>' : ''}</p><div class="row center">${p.qok < p.q.length ? `<a class="btn" href="#/quiz/lecon-${QZ.lesson}" onclick="setTimeout(render)">Refaire les questions ratées (${p.q.length - p.qok})</a>` : ''}<a class="btn ${p.qok < p.q.length ? 'ghost' : ''}" href="#/cours/${QZ.lesson}" onclick="PRAT=1">↩ Retour à la pratique de la leçon</a></div></div>`)(lessonProgress(QZ.lesson)) : ''}
   <div class="row center">${S.errs.length ? `<a class="btn" href="#/quiz/erreurs">Retravailler mes erreurs (${S.errs.length})</a>` : ''}<a class="btn ghost" href="#/quiz">Autre quiz</a></div>`;
+  showTitle($('#qz h2'));
   if (pct >= 80) celebrate(null, 140);
 }
 function setCause(id, c) {
@@ -1846,7 +1845,7 @@ document.addEventListener('keydown', e => {
   }
 });
 document.addEventListener('click', e => {
-  if (!$('#sheet').hidden && !e.target.closest('#sheet, .more')) $('#sheet').hidden = true;
+  if (!$('#sheet').hidden && !e.target.closest('#sheet, .more')) toggleMore(false);
   if (!$('#cal').hidden && !e.target.closest('#cal, #tStreak')) $('#cal').hidden = true;
   if (!$('#xpPop').hidden && !e.target.closest('#xpPop, #tLvlBox')) $('#xpPop').hidden = true;
 });
@@ -1854,6 +1853,10 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     $('#cal').hidden = true;
     $('#xpPop').hidden = true;
+    if (!$('#sheet').hidden) {
+      toggleMore(false);
+      $('.more').focus();
+    }
   }
 });
 
@@ -1944,5 +1947,9 @@ fetch('/api/status')
 applyUI();
 updateChrome();
 drawTimer();
-addEventListener('hashchange', render);
+addEventListener('hashchange', () => {
+  render();
+  // le lecteur d'écran annonce la nouvelle page, sauf si elle a déjà placé le focus (champ de réponse)
+  if (!$('#view').contains(document.activeElement)) showTitle($('#view h1'));
+});
 render();

@@ -8,6 +8,8 @@
   --tint: color-mix(in srgb, var(--accent) 14%, transparent);
   /* --accent-fill : fond sous un texte blanc. --accent-text : texte ou icône. */
   --accent-fill: #0066cc;
+  /* fin des dégradés qui portent un texte blanc */
+  --accent2-fill: color-mix(in oklab, var(--accent-fill) 55%, #8a2fc4);
   --accent-text: #005bb8;
   --on-accent: #fff;
 

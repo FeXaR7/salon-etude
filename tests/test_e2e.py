@@ -71,6 +71,42 @@ class Parcours(unittest.TestCase):
         p.keyboard.press("Escape")
         expect(p.locator("#modal")).to_be_hidden()
 
+    def test_quiz_accessible(self):
+        """Quiz des trois académies : contraste, cibles, états annoncés, Échap ferme « Plus »."""
+        p = self.page
+        p.set_viewport_size({"width": 375, "height": 800})
+        check = (Path(__file__).parent / "contraste.js").read_text(encoding="utf-8")
+        figer = "*,*::before,*::after{transition:none!important;animation:none!important}"
+        for acad in ("pyacademie", "expacademie", "mathacademie"):
+            for theme in ("light", "dark"):
+                p.goto(f"{self.url}/{acad}/#/quiz")
+                p.add_style_tag(content=figer)
+                p.evaluate("t => { S.theme = t; applyUI(); }", theme)
+                with self.subTest(acad=acad, theme=theme):
+                    self.assertEqual(p.evaluate(check), [])
+                    for genre in ("qrm", "cmd"):
+                        if acad == "pyacademie" and genre == "cmd":
+                            continue
+                        p.evaluate("location.hash = '#/quiz/mix'")
+                        p.wait_for_selector(".qcard")
+                        p.evaluate("t => { QZ.ids = [QUIZ.findIndex(q => q.t === t)]; QZ.pos = 0; qShow(); }", genre)
+                        if genre == "cmd":
+                            p.fill("#cmdIn", "zz")
+                            self.assertEqual(p.evaluate(check), [])
+                        else:
+                            p.locator(".opt").first.click()
+                            expect(p.locator(".opt").first).to_have_attribute("aria-pressed", "true")
+                        p.click("#qbtn")
+                        expect(p.locator("#qfb[role=status] .fb")).to_be_visible()
+                        self.assertEqual(p.evaluate(check), [])
+                        p.evaluate("location.hash = '#/quiz'")
+                        p.wait_for_selector(".modes")
+                    p.click(".more")
+                    expect(p.locator("#sheet a").first).to_be_focused()
+                    p.keyboard.press("Escape")
+                    expect(p.locator("#sheet")).to_be_hidden()
+                    expect(p.locator(".more")).to_be_focused()
+
     def test_accueil_accessible(self):
         """Accueil : contraste, cibles de 44 px, rien ne déborde, pas de bloc de partage sans lien."""
         p = self.page
