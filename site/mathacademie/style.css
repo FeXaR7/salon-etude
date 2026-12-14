@@ -303,6 +303,20 @@ body[data-route="examen"] main {
   font-size: 0.86rem;
 }
 
+.mini-timer:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  white-space: nowrap;
+}
+
+/* sur téléphone, le minuteur prend la place des flammes : la barre ne déborde pas */
+@media (max-width: 600px) {
+  .mini-timer:not([hidden]) ~ #tStreak {
+    display: none;
+  }
+}
+
 .mini-timer.paused {
   background: var(--fill);
   color: var(--text);
@@ -671,8 +685,7 @@ kbd {
 }
 
 /* contrôle segmenté et listes groupées façon réglages */
-.seg,
-.pmodes {
+.seg {
   display: inline-flex;
   background: var(--fill);
   border-radius: 10px;
@@ -681,8 +694,7 @@ kbd {
   flex-wrap: wrap;
 }
 
-.seg button,
-.pm {
+.seg button {
   font: inherit;
   font-size: 0.88rem;
   font-weight: 600;
@@ -693,14 +705,6 @@ kbd {
   border-radius: 8px;
   cursor: pointer;
   transition: background 0.2s;
-}
-
-.seg button.on,
-.pm.on {
-  background: var(--solid);
-  box-shadow:
-    0 2px 6px rgba(0, 0, 0, 0.12),
-    0 0 0 0.5px rgba(0, 0, 0, 0.04);
 }
 
 .grp-t {
@@ -771,6 +775,8 @@ kbd {
   height: 31px;
   border-radius: 999px;
   background: var(--fill);
+  outline-offset: 2px;
+  border: 1px solid var(--edge);
   position: relative;
   cursor: pointer;
   transition: background 0.25s;
@@ -781,8 +787,8 @@ kbd {
 .switch::after {
   content: "";
   position: absolute;
-  top: 2px;
-  left: 2px;
+  top: 1px;
+  left: 1px;
   width: 27px;
   height: 27px;
   border-radius: 50%;
@@ -804,12 +810,12 @@ kbd {
 .swatches {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 10px;
 }
 
 .sw {
-  width: 34px;
-  height: 34px;
+  width: var(--tap);
+  height: var(--tap);
   border-radius: 50%;
   border: 0;
   cursor: pointer;
@@ -823,7 +829,7 @@ kbd {
   transform: scale(1.1);
 }
 
-.sw.on {
+.sw[aria-pressed="true"] {
   box-shadow:
     0 0 0 3px var(--bg),
     0 0 0 5px var(--c);
@@ -1837,7 +1843,7 @@ select,
 
 .cmp {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
 }
 
@@ -2260,6 +2266,10 @@ label.set input {
   color: var(--muted);
 }
 
+.sugg .chip {
+  min-height: var(--tap);
+}
+
 .sugg {
   display: flex;
   flex-wrap: wrap;
@@ -2349,7 +2359,7 @@ label.set input {
   }
 
   .cmp {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .flip {
@@ -2700,8 +2710,8 @@ button.flame:hover {
 }
 
 .icon-btn.sm {
-  width: 32px;
-  height: 32px;
+  width: var(--tap);
+  height: var(--tap);
   font-size: 1.2rem;
 }
 
@@ -2792,7 +2802,7 @@ button.flame:hover {
 }
 
 .cal-s small {
-  color: var(--muted);
+  color: var(--text);
   font-size: 0.7rem;
 }
 

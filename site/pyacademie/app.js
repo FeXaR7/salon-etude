@@ -287,8 +287,7 @@ function setUI(k, v, el) {
   applyUI();
   const grp = el?.closest('.seg, .swatches');
   if (grp) {
-    grp.querySelectorAll('.on').forEach(x => x.classList.remove('on'));
-    if (!el.matches('input')) el.classList.add('on');
+    grp.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === el));
   }
 }
 function applyTheme() {
@@ -1093,7 +1092,7 @@ function erreurs() {
     e => `<details class="card err-card" id="err-${e.id}"><summary><span class="ename">${e.name}</span><span class="muted small">${esc(e.msg)}</span></summary>
     <p>${md(e.why)}</p><div class="cmp"><div><p class="lbl bad-t">✗ Code fautif</p>${code(e.bad, { noRun: e.noRun })}</div><div><p class="lbl good-t">✓ Correction</p>${code(e.fix, { noRun: e.noRun })}</div></div>
     <p>💡 ${md(e.tip)}</p></details>`,
-  ).join('')}</div>`;
+  ).join('')}</div>${RIEN}`;
 }
 erreurs.after = id => {
   const d = id && document.getElementById('err-' + id);
@@ -1103,10 +1102,7 @@ erreurs.after = id => {
   }
 };
 function filterErr(v) {
-  v = v.toLowerCase();
-  document.querySelectorAll('#errs details').forEach(d => {
-    d.hidden = !d.textContent.toLowerCase().includes(v);
-  });
+  filtrer(v, '#errs details');
 }
 
 // ---------- pomodoro ----------
@@ -1148,10 +1144,10 @@ function pomoCard() {
     <div class="ring"><svg viewBox="0 0 240 240"><circle cx="120" cy="120" r="108" class="rbg"/><circle cx="120" cy="120" r="108" class="rfg" id="rfg"/></svg>
       <div class="rtime"><span id="ptime">${fmt(T.left)}</span><small id="pmode">${PL[T.mode]}</small></div></div>
     <div><p class="eyebrow muted">⏱️ Pomodoro</p><h2 class="h3">Un bloc de concentration, puis une vraie pause</h2>
-      <div class="pmodes">${Object.keys(PL)
+      <div class="seg" role="group" aria-label="Étape du Pomodoro">${Object.keys(PL)
         .map(
           k =>
-            `<button class="pm ${T.mode === k ? 'on' : ''}" onclick="pSet('${k}')">${PL[k]}</button>`,
+            `<button aria-pressed="${T.mode === k}" onclick="pSet('${k}')">${PL[k]}</button>`,
         )
         .join('')}</div>
       <div class="row"><button class="btn" id="pbtn" onclick="pToggle()">▶ Démarrer</button><button class="btn ghost" onclick="pReset()" aria-label="Recommencer" title="Recommencer">↺</button><button class="btn ghost" onclick="pDone(false)" aria-label="Passer à l’étape suivante" title="Passer">⏭</button></div>
@@ -1167,9 +1163,11 @@ function pomoCard() {
 function pomoRefresh() {
   const el = $('#pomo');
   if (el) {
-    const open = el.querySelector('details').open;
+    const open = el.querySelector('details').open,
+      i = [...el.querySelectorAll('button')].indexOf(document.activeElement);
     el.outerHTML = pomoCard();
     $('#pomo details').open = open;
+    if (i >= 0) $('#pomo').querySelectorAll('button')[i].focus({ preventScroll: true });
   }
   drawTimer();
 }
@@ -1536,12 +1534,12 @@ const ACCENTS = [
 ];
 function reglages() {
   const u = S.ui;
-  const seg = (k, opts, cur) =>
-    `<div class="seg">${opts.map(([v, l]) => `<button class="${String(cur) === String(v) ? 'on' : ''}" onclick="setUI('${k}','${v}',this)">${l}</button>`).join('')}</div>`;
+  const seg = (k, opts, cur, nom) =>
+    `<div class="seg" role="group" aria-label="${nom}">${opts.map(([v, l]) => `<button aria-pressed="${String(cur) === String(v)}" onclick="setUI('${k}','${v}',this)">${l}</button>`).join('')}</div>`;
   return `<h1>Réglages</h1>
   <h2 class="grp-t">Apparence</h2>
   <div class="grp">
-    <div class="grp-r col"><b>Couleur</b><div class="swatches">${ACCENTS.map(([c, n]) => `<button class="sw ${u.accent === c ? 'on' : ''}" style="--c:${c}" onclick="setUI('accent','${c}',this)" aria-label="${n}" title="${n}"></button>`).join('')}
+    <div class="grp-r col"><b>Couleur</b><div class="swatches" role="group" aria-label="Couleur">${ACCENTS.map(([c, n]) => `<button class="sw" aria-pressed="${u.accent === c}" style="--c:${c}" onclick="setUI('accent','${c}',this)" aria-label="${n}" title="${n}"></button>`).join('')}
       <label class="sw custom" title="Couleur personnalisée"><input type="color" value="${u.accent}" oninput="setUI('accent',this.value,this)" aria-label="Couleur personnalisée"></label></div></div>
     <div class="grp-r"><b>Thème</b>${seg(
       'theme',
@@ -1551,6 +1549,7 @@ function reglages() {
         ['dark', 'Sombre'],
       ],
       S.theme || '',
+      'Thème',
     )}</div>
     <div class="grp-r"><b>Fond d’écran</b>${seg(
       'wall',
@@ -1560,6 +1559,7 @@ function reglages() {
         ['plain', 'Uni'],
       ],
       u.wall,
+      'Fond d’écran',
     )}</div>
     <div class="grp-r"><b>Taille du texte</b>${seg(
       'size',
@@ -1570,9 +1570,10 @@ function reglages() {
         [19, 'A++'],
       ],
       u.size,
+      'Taille du texte',
     )}</div>
-    <label class="grp-r"><b>Effet verre</b><input type="checkbox" class="switch" ${u.solid ? '' : 'checked'} onchange="setUI('solid',!this.checked)"></label>
-    <label class="grp-r"><b>Animations</b><input type="checkbox" class="switch" ${calm() ? '' : 'checked'} onchange="setUI('motion',this.checked?'on':'off')"></label>
+    <label class="grp-r"><b>Effet verre</b><input type="checkbox" class="switch" role="switch" ${u.solid ? '' : 'checked'} onchange="setUI('solid',!this.checked)"></label>
+    <label class="grp-r"><b>Animations</b><input type="checkbox" class="switch" role="switch" ${calm() ? '' : 'checked'} onchange="setUI('motion',this.checked?'on':'off')"></label>
   </div>
   <h2 class="grp-t">Objectifs</h2>
   <div class="grp">
@@ -1585,14 +1586,16 @@ function reglages() {
         [100, '100'],
       ],
       u.goal,
+      'Objectif quotidien',
     )}</div>
     <label class="grp-r"><b>Date de l’examen</b><input type="date" value="${S.examDate || ''}" onchange="S.examDate=this.value;save()"></label>
   </div>
   <h2 class="grp-t">Progression</h2>
   <div class="grp">
     <button class="grp-r link" onclick="exportData()"><b>Exporter ma progression</b><span>⬇️</span></button>
-    <label class="grp-r link"><b>Importer une progression</b><span>⬆️</span><input type="file" accept="application/json,.json" hidden onchange="importData(this.files[0])"></label>
+    <button class="grp-r link" onclick="$('#imp').click()"><b>Importer une progression</b><span>⬆️</span></button>
     <button class="grp-r link danger" onclick="resetData()"><b>Tout réinitialiser</b><span>🗑️</span></button>
+    <input id="imp" type="file" accept="application/json,.json" hidden onchange="importData(this.files[0])">
   </div>
   <p class="muted small center">Ta progression reste dans ce navigateur, sur cet appareil. Exporte-la pour la transférer sur un autre appareil.</p>`;
 }
@@ -1649,7 +1652,7 @@ function prof() {
     <div class="row"><button class="btn ghost sm" onclick="chatAsk(RECAP)">📝 Récap de séance</button><button class="btn ghost sm" onclick="chatReset()">Nouvelle séance</button></div></div>
   <div id="chat" class="chat" aria-live="polite"></div>
   <form class="chat-form" onsubmit="event.preventDefault();const t=this.q.value;this.q.value='';chatGrow(this.q);chatAsk(t)">
-    <textarea name="q" id="cq" rows="1" placeholder="Écris au prof… (Entrée pour envoyer, Maj + Entrée pour aller à la ligne)" oninput="chatGrow(this)" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();this.form.requestSubmit()}"></textarea>
+    <textarea name="q" id="cq" rows="1" aria-label="Message au prof" placeholder="Écris au prof… (Entrée pour envoyer, Maj + Entrée pour aller à la ligne)" oninput="chatGrow(this)" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();this.form.requestSubmit()}"></textarea>
     <button class="btn" id="csend">Envoyer</button></form>`;
 }
 prof.after = () => chatRender();
@@ -1703,6 +1706,7 @@ async function chatAsk(text) {
   c.appendChild(d);
   c.scrollTop = c.scrollHeight;
   chatBusy = true;
+  c.ariaBusy = 'true'; // la réponse est lue une fois complète
   $('#csend').disabled = true;
   let out = '';
   try {
@@ -1730,6 +1734,7 @@ async function chatAsk(text) {
   else S.chat.pop();
   save();
   chatBusy = false;
+  c.ariaBusy = 'false';
   if ($('#csend')) $('#csend').disabled = false;
 }
 

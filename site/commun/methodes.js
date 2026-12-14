@@ -1,4 +1,4 @@
-// 100 méthodes pour étudier : page « Méthodes » commune aux deux académies.
+// 100 méthodes pour étudier : page « Méthodes » commune aux académies.
 // go = raccourci vers un outil de l'académie (cartes, quiz, examen, labo).
 const METHODES = [
   ['🧠', 'Mémoriser', [
@@ -132,12 +132,17 @@ function methodesView(routes) {
         return `<details class="card meth" id="meth-${n}"><summary><b>${n}.</b> ${t}</summary><p>${d}${link}</p></details>`;
       })
       .join('')}</section>`,
-  ).join('')}</div>`;
+  ).join('')}</div>${RIEN}`;
 }
-function filterMeth(q) {
-  q = q.toLowerCase();
-  document.querySelectorAll('.meth').forEach(d => (d.hidden = q && !d.textContent.toLowerCase().includes(q)));
-  document.querySelectorAll('.meth-cat').forEach(s => (s.hidden = !s.querySelector('.meth:not([hidden])')));
+const filterMeth = q => filtrer(q, '.meth', '.meth-cat');
+// Recherche commune (méthodes, pièges, formulaire) : masque les lignes et les groupes vides, puis le dit.
+const RIEN = '<p class="empty" id="rien" role="status"></p>';
+function filtrer(q, ligne, groupe) {
+  q = q.trim().toLowerCase();
+  const L = [...document.querySelectorAll(ligne)];
+  L.forEach(e => (e.hidden = !e.textContent.toLowerCase().includes(q)));
+  if (groupe) document.querySelectorAll(groupe).forEach(g => (g.hidden = !g.querySelector(`${ligne}:not([hidden])`)));
+  document.querySelector('#rien').textContent = L.every(e => e.hidden) ? 'Aucun résultat. Essaie un mot plus court.' : '';
 }
 function methodeHasard() {
   const all = document.querySelectorAll('.meth');

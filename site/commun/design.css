@@ -424,6 +424,10 @@ a.card {
   text-align: center;
 }
 
+.empty:empty {
+  padding: 0;
+}
+
 .skeleton {
   min-height: 1em;
   border-radius: var(--r-sm);

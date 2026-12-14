@@ -201,6 +201,35 @@ class Parcours(unittest.TestCase):
                 expect(p.locator("#view h1")).to_be_focused()
                 self.assertEqual(p.evaluate(check), [])
 
+    def test_autres_pages_accessibles(self):
+        """Réglages, pièges, méthodes, accueil avec minuteur : contraste, cibles, débordement, recherche vide."""
+        p = self.page
+        p.set_viewport_size({"width": 375, "height": 800})
+        check = (Path(__file__).parent / "contraste.js").read_text(encoding="utf-8")
+        deborde = """() => document.documentElement.scrollWidth > innerWidth
+            || document.querySelector('.top-right').getBoundingClientRect().right > innerWidth"""
+        for acad in ("pyacademie", "expacademie", "mathacademie"):
+            p.goto(f"{self.url}/{acad}/#/home")
+            p.add_style_tag(content="*,*::before,*::after{transition:none!important;animation:none!important}")
+            p.locator("#pomo .seg button", has_text="Pause").first.click()
+            expect(p.locator("#pomo .seg button[aria-pressed=true]")).to_be_focused()
+            for page in ("home", "erreurs", "methodes", "reglages"):
+                with self.subTest(acad=acad, page=page):
+                    p.evaluate("r => { location.hash = '#/' + r; }", page)
+                    expect(p.locator(f"body[data-route={page}] #view h1")).to_be_visible()
+                    p.evaluate("document.querySelectorAll('#view details').forEach(d => (d.open = true))")
+                    for theme in ("light", "dark"):
+                        p.evaluate("t => { S.theme = t; applyUI(); }", theme)
+                        self.assertEqual(p.evaluate(check), [])
+                    self.assertFalse(p.evaluate(deborde))
+                    if page in ("erreurs", "methodes"):
+                        p.locator("#view input[type=search]").fill("zzzz")
+                        expect(p.locator("#rien")).to_contain_text("Aucun résultat")
+            p.get_by_role("button", name="Clair").click()
+            expect(p.get_by_role("button", name="Clair")).to_have_attribute("aria-pressed", "true")
+            with p.expect_file_chooser():
+                p.get_by_role("button", name="Importer une progression").press("Enter")
+
     def test_accueil_accessible(self):
         """Accueil : contraste, cibles de 44 px, rien ne déborde, pas de bloc de partage sans lien."""
         p = self.page

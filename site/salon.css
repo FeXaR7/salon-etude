@@ -459,7 +459,13 @@ a.acad[href^="mathacademie"] .go {
 }
 
 .legal a {
-  color: inherit;
+  color: var(--accent-text);
+}
+
+.legal .back {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
 }
 
 @media (max-width: 600px) {
@@ -472,6 +478,23 @@ a.acad[href^="mathacademie"] .go {
 
   .legal thead {
     display: none;
+  }
+
+  .legal td:first-child {
+    padding-top: 18px;
+    font-weight: 700;
+  }
+
+  .legal td:nth-child(2)::before {
+    content: "Où : ";
+  }
+
+  .legal td:nth-child(3)::before {
+    content: "Pourquoi : ";
+  }
+
+  .legal td:nth-child(4)::before {
+    content: "Durée : ";
   }
 }
 

@@ -1,4 +1,4 @@
-// Classement partagé : envoie le niveau des deux académies au serveur et, sur l'accueil, affiche le tableau en direct.
+// Classement partagé : envoie le niveau des académies au serveur et, sur l'accueil, affiche le tableau en direct.
 (() => {
   const get = k => {
     try {
