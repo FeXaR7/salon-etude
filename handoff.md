@@ -3,9 +3,9 @@
 ## 1. Objectif
 Le Salon d'étude est un site statique qui regroupe un hub, PyAcadémie, ExpAcadémie et MathAcadémie. Il est servi par `server.py` et doit respecter « le plus possible » le prompt qualité (sécurité, RGPD, accessibilité, performance, SEO, CI). « Terminé » veut dire : CI verte sur `main`, cases applicables cochées dans `CHECKLIST.md`, et aucun serveur local laissé ouvert.
 
-## 2. État actuel (dernière action : 2026-12-14 15:15 +01:00, commit `c58f030`)
+## 2. État actuel (dernière action : 2026-12-14 15:19 +01:00, commit `efda87a`)
 - **Fonctionne :**
-  - CI GitHub Actions verte sur `c58f030` ; Lighthouse mesure aussi `mathacademie/` (lint ruff, `node --check`, pip-audit, 24 tests unittest + Playwright, Lighthouse avec accessibilité à 100) ;
+  - CI GitHub Actions verte sur `efda87a` ; Lighthouse mesure aussi `mathacademie/` (lint ruff, `node --check`, pip-audit, 25 tests unittest + Playwright, Lighthouse avec accessibilité à 100) ;
   - `main` est synchronisé avec `origin/main` ;
   - aucun processus n'écoute sur les ports 8300 ni 8301.
 - **Partiel, assumé :**
@@ -73,6 +73,7 @@ git diff 1d3c9a7~1 4f839a3 --stat
 - `9fd1325` : Quiz et éléments communs des académies migrés. `accentInk` supprimé des trois `app.js` (contraste borné par `design.css`). `--accent-text` pour un texte, `--accent-fill` pour un fond sous texte blanc. `showTitle()` place le focus sur le titre après une navigation ou une question. Corrigé : réponse « Calcul » / « Commande » noire sur noir en thème clair. Restent sous 44 px : `.pm` (accueil), `.sw` (réglages), suggestions de Prof IA.
 - `1f539a2` : Cours migrés. Toutes les leçons passent le test de contraste et de cibles à 375 px. Les schémas défilent dans leur cadre (`.viz-b`). `vzSeg` marque le choix par `aria-pressed`. Le blurting est un `<dialog>`.
 - `c58f030` : boutons des schémas et libellés de la barre du bas corrigés sur mobile.
+- `efda87a` : Flashcards migrées. Entrée retourne la carte, Espace n’est plus volé aux boutons, la face cachée est en `aria-hidden`, `#fcSay` annonce la face visible. Classe `.sr-only` ajoutée à `design.css`.
 
 ## 5. Tentatives échouées (ne pas refaire)
 - **`import anthropic` au démarrage du serveur :** il prenait plus de 15 s et faisait planter le lancement chez un ami (« anthropic » manquant). L'import n'a lieu que si une clé est définie.
@@ -122,4 +123,4 @@ Attendu : aucune ligne `LISTENING`.
 1. **Décider du sort de `handoff.md` :** le commiter ou le laisser local. Terminé quand `git status -sb` ne montre plus de fichier en attente non voulu.
 2. **Traiter chaque nouvelle PR Dependabot** (`gh pr list`) : appliquer la montée de version sur `main`, puis fermer la PR. Terminé quand `gh pr list` est vide et la CI verte.
 3. **Facultatif, seulement si l'utilisateur le demande, retirer `'unsafe-inline'`** de `CSP` dans `server.py`. Il faut d'abord sortir les scripts et les `onclick` inline de `site\index.html` et des `app.js`. Terminé quand la CI est verte et qu'aucune violation CSP n'apparaît dans la console.
-4. **Refonte du design, phase 3 :** appliquer `design.css` page par page, avec validation de l’utilisateur et captures avant/après entre chaque page. Accueil (`a24e13a`), Quiz (`9fd1325`) et Cours (`1f539a2`, `c58f030`) faits. Ordre restant : Flashcards, Labo et examens, autres pages. Garder le style actuel. Phase 4 ensuite : 375 / 768 / 1280 px et états vides, chargement, erreur.
+4. **Refonte du design, phase 3 :** appliquer `design.css` page par page, avec validation de l’utilisateur et captures avant/après entre chaque page. Accueil (`a24e13a`), Quiz (`9fd1325`), Cours (`1f539a2`, `c58f030`) et Flashcards (`efda87a`) faits. Ordre restant : Labo et examens, autres pages. Garder le style actuel. Phase 4 ensuite : 375 / 768 / 1280 px et états vides, chargement, erreur.
