@@ -710,7 +710,7 @@ function cartes(f) {
   <p class="muted">Chaque carte revient à J1, J3, J7, J14 puis J30 selon ta réponse. Réponds dans ta tête <b>avant</b> de retourner la carte, et sois honnête : c’est toi que tu entraînes.</p>
   <div class="row filters"><select onchange="location.hash='#/cartes/'+this.value" aria-label="Chapitre">${opt('', 'Tous les chapitres', f)}${MODULES.map(m => opt(m.id, `${m.icon} ${m.title}`, f)).join('')}</select>
     <span class="chip">${due.length} à réviser</span><span class="chip">${fresh.length} nouvelle${fresh.length > 1 ? 's' : ''}</span></div>
-  <div id="fc"></div>
+  <div id="fc"></div><p class="sr-only" role="status" id="fcSay"></p>
   <details class="card boxes"><summary>📦 Mes boîtes de révision</summary>
     <div class="bx"><div><b>${fresh.length}</b>Nouvelles</div>${[0, 1, 2, 3, 4, 5]
       .slice(1)
@@ -736,14 +736,18 @@ function fcShow() {
     c = CARDS[id],
     m = modOf(c.m);
   el.innerHTML = `<div class="fc-meta"><span>${m.icon} ${m.title}</span><span>${FC.pos + 1} / ${FC.queue.length}</span></div>
-  <div class="flip" id="flip" onclick="fcFlip()" tabindex="0" role="button" aria-label="Retourner la carte">
-    <div class="flip-in"><div class="face recto"><small>Question</small><div>${md(c.q)}</div><span class="tap">Touche la carte ou appuie sur Espace</span></div>
-    <div class="face verso"><small>Réponse</small><div>${md(c.a)}</div></div></div></div>
+  <div class="flip" id="flip" onclick="fcFlip()" tabindex="0" role="button">
+    <div class="flip-in"><div class="face recto"><small>Question</small><div>${md(c.q)}</div><span class="tap">Touche la carte ou appuie sur Espace ou Entrée</span></div>
+    <div class="face verso" aria-hidden="true"><small>Réponse</small><div>${md(c.a)}</div></div></div></div>
   <div class="grade" id="grade" hidden><button class="btn bad" onclick="fcGrade(0)">😵 Oublié</button><button class="btn warn" onclick="fcGrade(1)">🤔 Hésité</button><button class="btn good" onclick="fcGrade(2)">😎 Su</button></div>
-  <p class="muted center small kbd-hint">Clavier : <kbd>Espace</kbd> retourner · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> noter</p>`;
+  <p class="muted center small kbd-hint">Clavier : <kbd>Espace</kbd> ou <kbd>Entrée</kbd> retourner · <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> noter</p>`;
 }
 function fcFlip() {
-  $('#flip').classList.toggle('on');
+  const on = $('#flip').classList.toggle('on'),
+    [recto, verso] = document.querySelectorAll('.face');
+  recto.ariaHidden = on;
+  verso.ariaHidden = !on;
+  $('#fcSay').textContent = (on ? verso : recto).querySelector('div').textContent;
   $('#grade').hidden = false;
 }
 function fcGrade(g) {
@@ -764,10 +768,14 @@ function fcGrade(g) {
   FC.pos++;
   save();
   fcShow();
+  $('#fcSay').textContent = '';
+  if ($('#flip')) $('#flip').focus({ preventScroll: true });
+  else showTitle($('#fc h2'));
 }
 function fcAll() {
   Object.assign(FC, { queue: shuffle([...FC.ids]), pos: 0, n: 0, ok: 0 });
   fcShow();
+  $('#flip').focus({ preventScroll: true });
 }
 
 // ---------- quiz : QCM / QRM, entraînement, examen blanc, cahier d'erreurs ----------
@@ -1724,7 +1732,9 @@ async function chatAsk(text) {
 document.addEventListener('keydown', e => {
   if (e.target.matches('textarea, input, select') || e.ctrlKey || e.metaKey || e.altKey) return;
   if ($('#flip')) {
-    if (e.code === 'Space') {
+    // Espace et Entrée gardent leur rôle sur un bouton, un lien ou un volet
+    const libre = !e.target.closest('button, a, summary');
+    if (libre && (e.code === 'Space' || (e.key === 'Enter' && e.target.id === 'flip'))) {
       e.preventDefault();
       fcFlip();
     } else if (!$('#grade').hidden && '123'.includes(e.key)) fcGrade(+e.key - 1);

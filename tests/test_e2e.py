@@ -138,6 +138,31 @@ class Parcours(unittest.TestCase):
             expect(p.locator("dialog")).to_have_count(0)
             expect(p.locator(".blurt .btn")).to_be_focused()
 
+    def test_cartes_accessible(self):
+        """Flashcards : contraste, clavier seul, une seule face lue, focus sur la carte suivante."""
+        p = self.page
+        p.set_viewport_size({"width": 375, "height": 800})
+        check = (Path(__file__).parent / "contraste.js").read_text(encoding="utf-8")
+        for acad in ("pyacademie", "expacademie", "mathacademie"):
+            p.goto(f"{self.url}/{acad}/#/cartes")
+            p.add_style_tag(content="*,*::before,*::after{transition:none!important;animation:none!important}")
+            with self.subTest(acad=acad):
+                p.evaluate("() => { FC.queue = [0, 1]; FC.pos = 0; fcShow(); }")
+                expect(p.locator(".verso")).to_have_attribute("aria-hidden", "true")
+                p.focus("#flip")
+                p.keyboard.press("Enter")
+                expect(p.locator(".recto")).to_have_attribute("aria-hidden", "true")
+                expect(p.locator("#fcSay")).not_to_be_empty()
+                for theme in ("light", "dark"):
+                    p.evaluate("t => { S.theme = t; applyUI(); }", theme)
+                    self.assertEqual(p.evaluate(check), [])
+                p.focus("#grade .good")
+                p.keyboard.press("Space")
+                expect(p.locator("#flip")).to_be_focused()
+                p.keyboard.press("Space")
+                p.keyboard.press("3")
+                expect(p.locator("#fc h2")).to_be_focused()
+
     def test_accueil_accessible(self):
         """Accueil : contraste, cibles de 44 px, rien ne déborde, pas de bloc de partage sans lien."""
         p = self.page
