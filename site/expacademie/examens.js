@@ -774,10 +774,7 @@ function xbDownload() {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 function xbCopy(btn) {
-  navigator.clipboard?.writeText(setupScript(XB.v)).then(() => {
-    btn.textContent = 'Copié ✓';
-    setTimeout(() => (btn.textContent = 'Copier le script'), 1500);
-  });
+  copier(setupScript(XB.v), btn);
 }
 function xbGo() {
   XB.start = Date.now();

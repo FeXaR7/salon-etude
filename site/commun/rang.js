@@ -66,7 +66,8 @@
   const box = document.getElementById('rank');
   if (!box) return;
   let tab = get('salon-rank-tab') || 'py',
-    list = [],
+    list, // pas encore reçu
+    ko = false,
     shown;
   const name = box.querySelector('#pseudo');
   name.value = get('salon-pseudo') || '';
@@ -87,9 +88,9 @@
       .querySelectorAll('.rk-tabs button')
       .forEach(b => b.setAttribute('aria-pressed', b.dataset.t === tab));
     const me = get('salon-pseudo'),
-      rows = list.filter(u => u[tab] > 0).sort((a, b) => b[tab] - a[tab]);
+      rows = (list || []).filter(u => u[tab] > 0).sort((a, b) => b[tab] - a[tab]);
     const medal = i => ['🥇', '🥈', '🥉'][i] || i + 1;
-    box.querySelector('.rk-online').textContent = `${list.filter(u => u.on).length} en ligne`;
+    box.querySelector('.rk-online').textContent = list ? `${list.filter(u => u.on).length} en ligne` : '…';
     const html = rows.length
       ? rows
           .map(
@@ -98,14 +99,21 @@
       <b>Niv. ${lvl(u[tab])}</b><small class="muted">${u[tab]} XP</small></li>`,
           )
           .join('')
-      : '<li class="muted">Personne encore : gagne de l’XP pour entrer au classement !</li>';
+      : `<li class="muted">${
+          list
+            ? 'Personne encore : gagne de l’XP pour entrer au classement !'
+            : ko
+              ? 'Classement injoignable. Nouvel essai dans quelques secondes…'
+              : 'Chargement du classement…'
+        }</li>`;
     // ne redessine que si ça change : sinon l'animation d'entrée rejoue toutes les 3 s
     if (html !== shown) box.querySelector('.rk-list').innerHTML = shown = html;
     box.querySelector('.rk-hint').hidden = !!me;
   }
   const poll = () =>
     rankPush().then(l => {
-      if (l) draw(l);
+      ko = !Array.isArray(l);
+      draw(l);
     });
   draw();
   poll();
@@ -118,7 +126,7 @@
   b.setAttribute('role', 'alert');
   b.textContent = "C'est à MC de gérer, mon bro.";
   b.style.cssText =
-    'position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);z-index:999;padding:.6rem 1rem;border-radius:10px;background:#b3261e;color:#fff;font-weight:600;box-shadow:0 4px 16px #0004';
+    'position:fixed;left:50%;bottom:'+(document.querySelector('.dock') ? '7rem' : '1rem')+';width:max-content;max-width:90vw;transform:translateX(-50%);z-index:999;padding:.6rem 1rem;border-radius:10px;background:#b3261e;color:#fff;font-weight:600;box-shadow:0 4px 16px #0004';
   b.hidden = true;
   document.body.append(b);
   const check = () =>

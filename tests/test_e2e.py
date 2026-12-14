@@ -230,6 +230,58 @@ class Parcours(unittest.TestCase):
             with p.expect_file_chooser():
                 p.get_by_role("button", name="Importer une progression").press("Enter")
 
+    def test_trois_largeurs(self):
+        """Rien ne déborde à 375, 768 et 1280 px, même avec le texte le plus grand."""
+        p = self.page
+        deborde = "() => document.documentElement.scrollWidth > document.documentElement.clientWidth"
+        for acad in ("pyacademie", "expacademie", "mathacademie"):
+            p.goto(f"{self.url}/{acad}/")
+            p.evaluate("() => { S.ui.size = 19; applyUI(); }")
+            for largeur in (375, 768, 1280):
+                p.set_viewport_size({"width": largeur, "height": 800})
+                for page in p.evaluate("() => Object.keys(VIEWS)"):
+                    with self.subTest(acad=acad, largeur=largeur, page=page):
+                        p.evaluate("r => { location.hash = '#/' + r; }", page)
+                        expect(p.locator(f"body[data-route={page}] #view h1").first).to_be_visible()
+                        self.assertFalse(p.evaluate(deborde))
+
+    def test_etats_erreur(self):
+        """Classement, Python, Prof IA et stockage : chaque panne est dite, et rien n'est perdu."""
+        p = self.page
+        panne = {"on": True}
+        for url in ("**/api/rank", "**/pyodide.js"):
+            p.route(url, lambda r: r.abort() if panne["on"] else r.continue_())
+        p.goto(self.url)
+        expect(p.locator(".rk-list")).to_contain_text("Classement injoignable")
+        panne["on"] = False
+        expect(p.locator(".rk-list")).to_contain_text("Personne encore")
+        panne["on"] = True
+        p.goto(self.url + "/pyacademie/#/labo/libre")
+        p.get_by_role("button", name="Exécuter").click()
+        expect(p.locator("#console")).to_contain_text("Impossible de charger Python")
+        panne["on"] = False
+        p.get_by_role("button", name="Exécuter").click()
+        expect(p.locator("#console")).to_contain_text("Bonjour Python", timeout=60000)
+        p.route("**/chat", lambda r: r.fulfill(status=429))
+        p.evaluate("location.hash = '#/prof'")
+        p.locator("#cq").fill("Ma question")
+        p.locator("#cq").press("Enter")
+        expect(p.locator("#chat")).to_contain_text("Trop de messages")
+        expect(p.locator("#cq")).to_have_value("Ma question")
+        p.evaluate("() => { Storage.prototype.setItem = () => { throw new Error('plein'); }; save(); }")
+        expect(p.locator("#toast")).to_contain_text("Progression non enregistrée")
+        # les pannes provoquées laissent une trace réseau normale ; toute autre erreur reste interdite
+        self.errors = [e for e in self.errors if "Failed to load resource" not in e]
+
+    def test_sans_javascript(self):
+        ctx = self.browser.new_context(java_script_enabled=False)
+        p = ctx.new_page()
+        for page in ("/", "/pyacademie/", "/expacademie/", "/mathacademie/"):
+            with self.subTest(page=page):
+                p.goto(self.url + page)
+                expect(p.get_by_text("a besoin de JavaScript")).to_be_visible()
+        ctx.close()
+
     def test_accueil_accessible(self):
         """Accueil : contraste, cibles de 44 px, rien ne déborde, pas de bloc de partage sans lien."""
         p = self.page

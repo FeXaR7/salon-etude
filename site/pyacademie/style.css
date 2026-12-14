@@ -86,6 +86,7 @@ a {
 }
 
 h1 {
+  overflow-wrap: anywhere;
   font-size: clamp(1.9rem, 5vw, 2.5rem);
   line-height: 1.12;
   margin: 6px 0 10px;
@@ -301,6 +302,10 @@ body[data-route="examen"] main {
   padding: 5px 12px;
   border-radius: 999px;
   font-size: 0.86rem;
+}
+
+.chip.timer {
+  white-space: nowrap;
 }
 
 .mini-timer:not([hidden]) {
@@ -592,7 +597,6 @@ body[data-route="examen"] main {
 
 .chip {
   border: 0;
-  white-space: nowrap;
 }
 
 .chip.qcm {
@@ -2210,7 +2214,7 @@ label.set input {
   -webkit-backdrop-filter: blur(24px);
   border: 1px solid var(--glass-edge);
   border-radius: var(--r);
-  height: calc(100vh - 330px);
+  height: calc(100dvh - 375px);
   min-height: 320px;
   overflow-y: auto;
   margin-top: 12px;
@@ -2372,7 +2376,8 @@ label.set input {
   }
 
   .chat {
-    height: calc(100dvh - 350px);
+    height: calc(100dvh - 425px);
+    min-height: 220px;
   }
 
   .grade .btn {

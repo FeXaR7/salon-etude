@@ -61,7 +61,11 @@ S.ui = { ...DEF.ui, ...S.ui };
 const save = () => {
   try {
     localStorage.setItem('pyacad-dev1', JSON.stringify(S));
-  } catch {}
+    save.ko = false;
+  } catch {
+    if (!save.ko) toast('⚠️ Progression non enregistrée : ton navigateur bloque ou a rempli le stockage');
+    save.ko = true;
+  }
 };
 
 const level = () => Math.floor(S.xp / 100) + 1;
@@ -350,6 +354,16 @@ let pyP = null,
 function getPy() {
   return (pyP ||= new Promise((res, rej) => {
     const s = document.createElement('script');
+    // même en cas de coupure au milieu du chargement, le prochain essai repart de zéro
+    const echec = () => {
+      pyP = null;
+      s.remove();
+      rej(
+        new Error(
+          'Impossible de charger Python. Vérifie ta connexion internet, puis relance.',
+        ),
+      );
+    };
     s.src = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';
     s.integrity = 'sha384-i3R37b3tF+HWudsUf1VSEOY2YxwSNMqY8DQa9Z0O3xh+NkJ9o+yjcGyIi5huj+nB'; // refuse un fichier modifié sur le CDN
     s.crossOrigin = 'anonymous';
@@ -358,16 +372,8 @@ function getPy() {
         py.runPython('import builtins\nbuiltins._vrai_input = builtins.input'); // les tests remplacent input()
         pyReady = true;
         res(py);
-      }, rej);
-    s.onerror = () => {
-      pyP = null;
-      s.remove();
-      rej(
-        new Error(
-          'Impossible de charger Python : une connexion internet est nécessaire la première fois.',
-        ),
-      );
-    };
+      }).catch(echec);
+    s.onerror = echec;
     document.head.appendChild(s);
   }));
 }
@@ -436,10 +442,17 @@ async function runBlock(i, btn) {
   if (r) showRes(con, r);
 }
 function copyCode(i, btn) {
-  navigator.clipboard?.writeText(CODES[i]).then(() => {
-    btn.textContent = 'Copié ✓';
-    setTimeout(() => (btn.textContent = 'Copier'), 1500);
-  });
+  copier(CODES[i], btn);
+}
+async function copier(txt, btn) {
+  const avant = btn.textContent;
+  try {
+    await navigator.clipboard.writeText(txt);
+  } catch {
+    return toast('⚠️ Copie refusée par le navigateur : sélectionne le texte, puis Ctrl + C');
+  }
+  btn.textContent = 'Copié ✓';
+  setTimeout(() => (btn.textContent = avant), 1500);
 }
 function toLab(i) {
   S.sandbox = CODES[i];
@@ -1652,8 +1665,8 @@ function prof() {
     <div class="row"><button class="btn ghost sm" onclick="chatAsk(RECAP)">📝 Récap de séance</button><button class="btn ghost sm" onclick="chatReset()">Nouvelle séance</button></div></div>
   <div id="chat" class="chat" aria-live="polite"></div>
   <form class="chat-form" onsubmit="event.preventDefault();const t=this.q.value;this.q.value='';chatGrow(this.q);chatAsk(t)">
-    <textarea name="q" id="cq" rows="1" aria-label="Message au prof" placeholder="Écris au prof… (Entrée pour envoyer, Maj + Entrée pour aller à la ligne)" oninput="chatGrow(this)" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();this.form.requestSubmit()}"></textarea>
-    <button class="btn" id="csend">Envoyer</button></form>`;
+    <textarea name="q" id="cq" rows="1" aria-label="Message au prof" placeholder="Écris au prof…" oninput="chatGrow(this)" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();this.form.requestSubmit()}"></textarea>
+    <button class="btn" id="csend">Envoyer</button></form><p class="muted center small kbd-hint"><kbd>Entrée</kbd> envoyer · <kbd>Maj</kbd> + <kbd>Entrée</kbd> aller à la ligne</p>`;
 }
 prof.after = () => chatRender();
 function chatGrow(t) {
@@ -1715,7 +1728,7 @@ async function chatAsk(text) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ messages: S.chat }),
     });
-    if (!r.ok || !r.body) throw new Error(r.status);
+    if (!r.ok || !r.body) throw r.status;
     const rd = r.body.getReader(),
       dec = new TextDecoder();
     for (;;) {
@@ -1725,13 +1738,19 @@ async function chatAsk(text) {
       d.innerHTML = mdChat(out);
       c.scrollTop = c.scrollHeight;
     }
-  } catch {
+  } catch (err) {
     out =
-      '⚠️ **Le prof IA n’est pas joignable.** Lance le serveur avec `python server.py` (clé `ANTHROPIC_API_KEY` définie), puis ouvre http://localhost:8300. Le reste du site fonctionne sans lui.';
+      err === 429
+        ? '⚠️ **Trop de messages à la suite.** Attends une minute, puis renvoie ta question.'
+        : '⚠️ **Le prof IA n’est pas joignable.** Lance le serveur avec `python server.py` (clé `ANTHROPIC_API_KEY` définie), puis ouvre http://localhost:8300. Le reste du site fonctionne sans lui.';
     d.innerHTML = mdChat(out);
   }
   if (out && !out.startsWith('⚠️')) S.chat.push({ role: 'assistant', content: out });
-  else S.chat.pop();
+  else {
+    // la question n'est pas perdue : elle revient dans le champ
+    S.chat.pop();
+    if ($('#cq') && !$('#cq').value) chatFill(text);
+  }
   save();
   chatBusy = false;
   c.ariaBusy = 'false';

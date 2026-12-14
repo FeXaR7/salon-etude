@@ -316,6 +316,7 @@ a.card {
   color: var(--text);
   font-size: var(--fs-xs);
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .chip.accent {
