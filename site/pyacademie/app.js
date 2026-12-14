@@ -988,7 +988,7 @@ function editor(src) {
   return `<div class="editor"><div class="code-h"><span>🐍 main.py</span><span class="code-btns"><button class="mini" onclick="edReset()">↺ Réinitialiser</button></span></div>
   <textarea id="ed" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" oninput="edSave(this.value)" onkeydown="edKeys(event)" aria-label="Éditeur de code Python">${esc(src)}</textarea></div>
   <div class="row"><button class="btn" onclick="edRun()">▶ Exécuter</button>${ED !== 'sandbox' ? '<button class="btn good" onclick="edCheck()">✔ Vérifier ma solution</button>' : ''}${KBD_HELP}</div>
-  <div class="out console" id="console">La sortie de ton programme s’affichera ici.</div>`;
+  <div class="out console" id="console" role="status">La sortie de ton programme s’affichera ici.</div>`;
 }
 const exCard = x =>
   `<a class="card mod" href="#/labo/${x.id}"><div class="mod-top"><span class="mod-ico">${modOf(x.m).icon}</span><span class="chip">${x.ref}</span></div><h3>${x.title}</h3><p class="muted small">${md(x.q)}</p>${S.ex[x.id] ? '<small class="okc">✓ Réussi</small>' : ''}</a>`;
@@ -1079,6 +1079,7 @@ function nextHint() {
       `<div class="hint sol"><b>Solution expliquée</b><p class="muted small">Lis-la, comprends chaque ligne, puis efface ton code et réécris-la <b>de mémoire</b>.</p>${code(e.solution)}</div>`,
     );
   HINT++;
+  showTitle(box.lastElementChild);
   if (HINT > 3) b.remove();
   else b.textContent = HINT === 3 ? 'Voir la solution' : `Afficher l’indice ${HINT + 1}`;
 }
@@ -1321,7 +1322,7 @@ function examList() {
   <div class="grid">${EXAMS.map(e => {
     const t = exState(e.id).tries,
       best = t.length ? Math.max(...t.map(x => x.score)) : null;
-    return `<a class="card mod" href="#/examen/${e.id}"><div class="mod-top"><span class="mod-ico">${e.icon}</span><span class="chip">${e.tag}</span></div><h3>${e.title}</h3><p class="muted small">${e.desc}</p>
+    return `<a class="card mod" href="#/examen/${e.id}"><div class="mod-top"><span class="mod-ico">${e.icon}</span><span class="chip">${e.tag}</span></div><h2 class="h3">${e.title}</h2><p class="muted small">${e.desc}</p>
       <small class="${best >= 10 ? 'okc' : 'muted'}">${best == null ? 'Pas encore tenté' : `Meilleure note : ${best}/20 · ${t.length} tentative${t.length > 1 ? 's' : ''}`}</small></a>`;
   }).join('')}</div>
   <div class="card tip"><b>💡 Comment t’en servir</b><p>Découvre le format en mode entraînement, puis refais un examen en conditions réelles : chrono lancé, sans aide. Après la remise, compare ton code à la correction question par question et classe chaque erreur (connaissance, méthode, inattention, temps…).</p></div>`;
@@ -1332,7 +1333,7 @@ function examStart(e) {
   return `<a class="back" href="#/examen">← Examens blancs</a>
   <div class="card exam-cover"><p class="eyebrow muted">DEV1 – Développement 1 · Examen blanc pratique</p><h1>${e.icon} ${e.title}</h1><p class="muted">${e.desc}</p>
     <div class="tbl">${e.parts.map((p, i) => `<div class="tr"><div><b>Partie ${i + 1}</b></div><div>${p.title}</div><div class="small">${p.qs.map(q => `Q${q.n} · ${q.pts} pts`).join(' · ')}</div></div>`).join('')}</div>
-    <h3 class="u-mt22">Choisis ton mode</h3>
+    <h2 class="u-mt22 h3">Choisis ton mode</h2>
     <div class="grid two">
       <button class="card mode-card" onclick="exBegin('${e.id}','reel')"><span class="mod-ico">⏱️</span><b>Conditions réelles</b><small class="muted">Chrono, aucune aide, aucun test avant la remise.</small></button>
       <button class="card mode-card" onclick="exBegin('${e.id}','train')"><span class="mod-ico">🧪</span><b>Entraînement</b><small class="muted">Teste chaque question et consulte la correction quand tu veux.</small></button>
@@ -1348,12 +1349,14 @@ function exBegin(id, mode) {
   save();
   EX = { id, mode, start: Date.now(), limit: S.exDur * 60, done: false, tab: 'sujet', file: 'g' };
   render();
+  showTitle($('#view h1'));
 }
 function exReset(id) {
   if (confirm('Effacer ton brouillon pour cet examen ?')) {
     Object.assign(exState(id), { code: '', main: '' });
     save();
     render();
+    showTitle($('#view h1'));
   }
 }
 function exQuit() {
@@ -1365,9 +1368,9 @@ function exQuit() {
 function examWork(e) {
   const train = EX.mode === 'train';
   ED = 'exam';
-  return `<div class="exam-bar"><a class="back" href="#/examen" onclick="return exQuit()" aria-label="Retour">←</a><b class="exam-title">${e.icon} ${e.title}</b>
-      <span class="chip ${train ? 'qcm' : 'qrm'}">${train ? 'Entraînement' : 'Conditions réelles'}</span>${train ? '' : '<span class="chip timer" id="exT"></span>'}
-      <div class="seg exam-tabs"><button data-t="sujet" onclick="exTab('sujet')">Énoncé</button><button data-t="code" onclick="exTab('code')">Code</button></div>
+  return `<div class="exam-bar"><a class="back" href="#/examen" onclick="return exQuit()" aria-label="Retour">←</a><h1 class="exam-title">${e.icon} ${e.title}</h1>
+      <span class="chip sub ${train ? 'qcm' : 'qrm'}">${train ? 'Entraînement' : 'Conditions réelles'}</span>${train ? '' : '<span class="chip timer" id="exT"></span>'}
+      <div class="seg exam-tabs" role="group" aria-label="Affichage"><button data-t="sujet" onclick="exTab('sujet')">Énoncé</button><button data-t="code" onclick="exTab('code')">Code</button></div>
       <button class="btn sm" onclick="exSubmit()">Remettre</button></div>
   <div class="exam-grid" data-tab="${EX.tab}">
     <section class="exam-sujet">
@@ -1381,17 +1384,17 @@ function examWork(e) {
         ${p.qs
           .map(
             q => `<div class="card exq" id="q${q.n}"><div class="exq-h"><span class="qn">${q.n}</span><h3>${q.title}</h3><span class="muted small">(${q.pts} points)</span></div>${blocks(q.body)}
-          ${train ? `<div class="row"><button class="btn ghost sm" onclick="exTest(${q.n},this)">✔ Tester cette question</button><details class="sol"><summary>Voir la correction</summary>${code(q.sol, { noRun: true })}</details></div><div id="res${q.n}"></div>` : ''}</div>`,
+          ${train ? `<div class="row"><button class="btn ghost sm" onclick="exTest(${q.n},this)">✔ Tester cette question</button><details class="sol"><summary>Voir la correction</summary>${code(q.sol, { noRun: true })}</details></div><div id="res${q.n}" role="status"></div>` : ''}</div>`,
           )
           .join('')}`,
         )
         .join('')}
     </section>
     <section class="exam-code">
-      <div class="editor"><div class="code-h"><div class="seg files"><button data-f="g" onclick="exFile('g')">g12345.py</button><button data-f="m" onclick="exFile('m')">main.py</button></div></div>
+      <div class="editor"><div class="code-h"><div class="seg files" role="group" aria-label="Fichier"><button data-f="g" onclick="exFile('g')">g12345.py</button><button data-f="m" onclick="exFile('m')">main.py</button></div></div>
         <textarea id="ed" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" oninput="exSave(this.value)" onkeydown="edKeys(event)" aria-label="Éditeur de code"></textarea></div>
       <div class="row"><button class="btn" onclick="exRun()">▶ Exécuter main.py</button>${KBD_HELP}</div>
-      <div class="out console" id="console">La sortie de main.py s’affichera ici. Les saisies (input) s’ouvrent dans une fenêtre.</div>
+      <div class="out console" id="console" role="status">La sortie de main.py s’affichera ici. Les saisies (input) s’ouvrent dans une fenêtre.</div>
     </section>
   </div>`;
 }
@@ -1400,7 +1403,7 @@ function exTab(t) {
   $('.exam-grid').dataset.tab = t;
   document
     .querySelectorAll('.exam-tabs button')
-    .forEach(b => b.classList.toggle('on', b.dataset.t === t));
+    .forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t));
 }
 function exFile(f) {
   const st = exState(EX.id);
@@ -1408,7 +1411,7 @@ function exFile(f) {
   $('#ed').value = f === 'g' ? st.code || EX_START : st.main || exMain(EX.id);
   document
     .querySelectorAll('.files button')
-    .forEach(b => b.classList.toggle('on', b.dataset.f === f));
+    .forEach(b => b.setAttribute('aria-pressed', b.dataset.f === f));
 }
 let exT;
 function exSave(v) {
@@ -1480,6 +1483,7 @@ async function exSubmit(auto) {
   EX.done = true;
   $('#view').innerHTML =
     '<div class="card center"><div class="big">⏳</div><h2>Correction en cours…</h2><p class="muted">Ton code est exécuté et testé, question par question.</p></div>';
+  showTitle($('#view h2'));
   const res = [];
   try {
     for (const q of exQs(e)) res.push(await exGrade(e.id, q));
@@ -1503,7 +1507,7 @@ async function exSubmit(auto) {
         ? 'Réussi, mais des points restent à aller chercher.'
         : 'Pas encore suffisant : reprends les questions ratées une par une.';
   $('#view').innerHTML = `<a class="back" href="#/examen">← Examens blancs</a>
-    <div class="card center"><p class="eyebrow muted">${e.title} · ${mode === 'train' ? 'Entraînement' : 'Conditions réelles'}</p><div class="score" style="--p:${score * 5}">${score}<small>/20</small></div><h2>${msg}</h2><p class="muted">Durée : ${Math.floor(secs / 60)} min ${secs % 60} s</p></div>
+    <div class="card center"><h1 class="eyebrow muted">${e.title} · ${mode === 'train' ? 'Entraînement' : 'Conditions réelles'}</h1><div class="score" style="--p:${score * 5}">${score}<small>/20</small></div><h2>${msg}</h2><p class="muted">Durée : ${Math.floor(secs / 60)} min ${secs % 60} s</p></div>
     ${exQs(e)
       .map(
         (q, i) =>
@@ -1512,6 +1516,7 @@ async function exSubmit(auto) {
       .join('')}
     <div class="card tip"><b>Analyse tes erreurs</b><p>Pour chaque point perdu : est-ce une erreur de connaissance, de compréhension, de méthode, d’inattention, de temps ou de lecture de consigne ? Refais ensuite la question en mode entraînement, sans regarder la correction.</p></div>
     <div class="row center"><a class="btn" href="#/examen/${e.id}">Recommencer</a><a class="btn ghost" href="#/examen">Autres examens</a></div>`;
+  showTitle($('#view h1'));
   window.scrollTo(0, 0);
   if (score >= 14) celebrate(null, 160);
   checkBadges();

@@ -163,6 +163,44 @@ class Parcours(unittest.TestCase):
                 p.keyboard.press("3")
                 expect(p.locator("#fc h2")).to_be_focused()
 
+    def test_labo_examens_accessible(self):
+        """Labo et examen en cours : contraste, champs nommés, rien ne déborde, focus sur le titre."""
+        p = self.page
+        p.set_viewport_size({"width": 375, "height": 800})
+        p.on("dialog", lambda d: d.accept())
+        check = (Path(__file__).parent / "contraste.js").read_text(encoding="utf-8")
+        sans_nom = """() => [...document.querySelectorAll('#view :is(input, select, textarea)')]
+            .filter(e => e.checkVisibility() && !e.labels?.length && !e.ariaLabel && !e.getAttribute('aria-labelledby'))
+            .map(e => e.name || e.id)"""
+        deborde = "document.documentElement.scrollWidth > document.documentElement.clientWidth"
+        for acad, labo, examen in (
+            ("pyacademie", "aire_bug", "exBegin(EXAMS[0].id, 'train')"),
+            ("expacademie", "lab-mkdir", "xbStart('prat')"),
+            ("mathacademie", "ensembles", "mxStart(10800)"),
+        ):
+            for etape in ("labo", "examen"):
+                with self.subTest(acad=acad, etape=etape):
+                    if etape == "labo":
+                        p.goto(f"{self.url}/{acad}/#/labo/{labo}")
+                        p.add_style_tag(
+                            content="*,*::before,*::after{transition:none!important;animation:none!important}"
+                        )
+                    else:
+                        if acad == "pyacademie":
+                            p.evaluate("location.hash = '#/examen/' + EXAMS[0].id")
+                            expect(p.locator("#exDur")).to_be_visible()
+                        p.evaluate(f"() => {{ {examen}; }}")
+                        expect(p.locator("h1.exam-title")).to_be_focused()
+                    for theme in ("light", "dark"):
+                        p.evaluate("t => { S.theme = t; applyUI(); }", theme)
+                        self.assertEqual(p.evaluate(check), [])
+                    self.assertEqual(p.evaluate(sans_nom), [])
+                    self.assertFalse(p.evaluate(deborde))
+            if acad != "pyacademie":
+                p.locator(".exam-bar .btn").click()
+                expect(p.locator("#view h1")).to_be_focused()
+                self.assertEqual(p.evaluate(check), [])
+
     def test_accueil_accessible(self):
         """Accueil : contraste, cibles de 44 px, rien ne déborde, pas de bloc de partage sans lien."""
         p = self.page

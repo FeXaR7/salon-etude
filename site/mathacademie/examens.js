@@ -658,12 +658,12 @@ function mqHTML(Q, qi, pre) {
   const f = (p, pi) => {
     const n = `${pre}${qi}_${pi}`;
     if (p.kind === 'check')
-      return `<div class="xb-opts">${p.c.map((c, k) => `<label><input type="checkbox" name="${n}" value="${k}" onchange="mxSave(this)"> <span class="mono">${c}</span></label>`).join('')}</div>`;
-    if (p.kind === 'text') return `<textarea name="${n}" rows="5" oninput="mxSave(this)" placeholder="Base, hypothèse, hérédité, conclusion…"></textarea>`;
-    return `<input class="xb-in mono" name="${n}" autocomplete="off" spellcheck="false" placeholder="${p.ph || ''}" oninput="mxSave(this)">`;
+      return `<div class="xb-opts" role="group" aria-labelledby="l_${n}">${p.c.map((c, k) => `<label><input type="checkbox" name="${n}" value="${k}" onchange="mxSave(this)"> <span class="mono">${c}</span></label>`).join('')}</div>`;
+    if (p.kind === 'text') return `<textarea id="${n}" name="${n}" rows="5" oninput="mxSave(this)" placeholder="Base, hypothèse, hérédité, conclusion…"></textarea>`;
+    return `<input class="xb-in mono" id="${n}" name="${n}" autocomplete="off" spellcheck="false" placeholder="${p.ph || ''}" oninput="mxSave(this)">`;
   };
   return `<div class="mx-st">${Q.html}</div>${Q.parts
-    .map((p, pi) => `<div class="mx-part ${p.inline ? 'inl' : ''}"><label>${Q.parts.length > 1 && !p.inline ? `<b>${pi + 1}.</b> ` : ''}${p.label}</label>${f(p, pi)}</div>`)
+    .map((p, pi) => `<div class="mx-part ${p.inline ? 'inl' : ''}"><label id="l_${pre}${qi}_${pi}" for="${pre}${qi}_${pi}">${Q.parts.length > 1 && !p.inline ? `<b>${pi + 1}.</b> ` : ''}${p.label}</label>${f(p, pi)}</div>`)
     .join('')}`;
 }
 function mqGrade(Q, qi, pre, ans) {
@@ -742,8 +742,10 @@ function mxStart(limit) {
   const seed = Math.floor(Math.random() * 1e9),
     r = rng(seed);
   MX = { seed, qs: EXAM_ORDER.map(k => GENS[k](r)), start: Date.now(), limit, ans: {}, self: {} };
-  if (location.hash === '#/examens/session') render();
-  else location.hash = '#/examens/session';
+  if (location.hash === '#/examens/session') {
+    render();
+    showTitle($('#view h1'));
+  } else location.hash = '#/examens/session';
 }
 function mxQuit() {
   if (!MX || MX.graded || confirm('Quitter l’examen ? Tes réponses seront perdues.')) {
@@ -754,9 +756,9 @@ function mxQuit() {
 }
 function mxView() {
   CODES.length = 0;
-  return `<div class="exam-bar"><a class="back" href="#/examens" onclick="return mxQuit()" aria-label="Retour">←</a><b class="exam-title">MAT1 · Examen blanc</b><span class="chip">Sans calculatrice</span>${MX.limit ? `<span class="chip timer" id="xbT">${hhmm(MX.limit)}</span>` : ''}<button class="btn sm" onclick="mxSubmit()">Remettre (/30)</button></div>
+  return `<div class="exam-bar"><a class="back" href="#/examens" onclick="return mxQuit()" aria-label="Retour">←</a><h1 class="exam-title">MAT1 · Examen blanc</h1><span class="chip sub">Sans calculatrice</span>${MX.limit ? `<span class="chip timer" id="xbT">${hhmm(MX.limit)}</span>` : ''}<button class="btn sm" onclick="mxSubmit()">Remettre (/30)</button></div>
   <div class="card"><b>Consignes</b><ol class="small"><li><b>Justifie toutes tes réponses</b> par des calculs complets ou des explications en français (ici : sur ta feuille). Une réponse sans justification ne vaut presque rien.</li><li>Si une information te semble manquer, prends une décision cohérente et écris-la.</li><li>Calculatrice et appareils électroniques interdits (ici : pas d’autre onglet).</li></ol></div>
-  ${MX.qs.map((Q, i) => `<div class="card exq"><div class="exq-h"><span class="qn">${i + 1}</span><h3 class="u-grow">${Q.title}</h3><span class="muted small">/${Q.pts}</span></div>${mqHTML(Q, i, 'M')}</div>`).join('')}
+  ${MX.qs.map((Q, i) => `<div class="card exq"><div class="exq-h"><span class="qn">${i + 1}</span><h2 class="h3 u-grow">${Q.title}</h2><span class="muted small">/${Q.pts}</span></div>${mqHTML(Q, i, 'M')}</div>`).join('')}
   <div class="row center"><button class="btn big" onclick="mxSubmit()">Remettre ma copie</button></div>`;
 }
 function mxSubmit(auto) {
@@ -766,6 +768,7 @@ function mxSubmit(auto) {
   MX.res = MX.qs.map((Q, i) => mqGrade(Q, i, 'M', MX.ans));
   MX.graded = true;
   render();
+  showTitle($('#view h1'));
   window.scrollTo(0, 0);
 }
 function mxSelf(k, v) {
@@ -796,9 +799,9 @@ function mxTotal() {
 function mxResult() {
   CODES.length = 0;
   return `<a class="back" href="#/examens">← Examens blancs</a>
-  <div class="card center"><p class="eyebrow muted">MAT1 · Examen blanc · ${Math.floor(MX.secs / 60)} min</p><div class="u-p0 score" id="xbScore">0<small>/30</small></div>
+  <div class="card center"><h1 class="eyebrow muted">MAT1 · Examen blanc · ${Math.floor(MX.secs / 60)} min</h1><div class="u-p0 score" id="xbScore" role="status">0<small>/30</small></div>
     <p class="muted small">Coche d’abord les grilles d’auto-évaluation (questions 4 et 6), puis enregistre.</p><button class="btn" id="xbSave" onclick="mxRecord()" ${MX.saved ? 'disabled' : ''}>${MX.saved ? 'Note enregistrée ✓' : 'Enregistrer ma note'}</button></div>
-  ${MX.qs.map((Q, i) => `<div class="card exq"><div class="exq-h"><span class="qn">${i + 1}</span><h3 class="u-grow">${Q.title}</h3><span class="exq-score" id="mxq${i}"></span></div><details><summary class="small muted">Énoncé</summary><div class="mx-st">${Q.html}</div></details>${mqResult(Q, i, MX.res[i], `M${i}`, MX.self)}</div>`).join('')}
+  ${MX.qs.map((Q, i) => `<div class="card exq"><div class="exq-h"><span class="qn">${i + 1}</span><h2 class="h3 u-grow">${Q.title}</h2><span class="exq-score" id="mxq${i}"></span></div><details><summary class="small muted">Énoncé</summary><div class="mx-st">${Q.html}</div></details>${mqResult(Q, i, MX.res[i], `M${i}`, MX.self)}</div>`).join('')}
   <div class="card warn-card"><b>✍️ Attention</b><p>Ici, seul ton <b>résultat</b> est vérifié automatiquement. À l’examen réel, un résultat sans justification ne vaut presque rien : vérifie que ta feuille contient, pour chaque question, la règle utilisée, le calcul complet et une phrase de conclusion. <a href="#/cours/justifier">Revoir comment justifier →</a></p></div>
   <div class="card tip"><b>Analyse tes erreurs</b><p>Pour chaque point perdu, refais l’exercice dans le <a href="#/labo">labo</a> (données nouvelles à chaque fois) jusqu’à le réussir deux fois de suite.</p></div>
   <div class="row center"><button class="btn ghost" onclick="mxStart(MX.limit)">Nouvel examen</button><a class="btn ghost" href="#/examens">Retour</a></div>`;

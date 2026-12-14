@@ -507,7 +507,7 @@ function termNew(id) {
 }
 function termHTML() {
   return `<div class="term" onclick="if(!getSelection().toString())$('#termIn').focus()"><div class="term-bar"><i></i><i></i><i></i><span>lea@labo — bash</span></div>
-    <div class="term-out" id="termOut">${TERM.lines.join('')}</div>
+    <div class="term-out" id="termOut" role="log" aria-label="Sortie du terminal" tabindex="0">${TERM.lines.join('')}</div>
     <label class="term-line"><span class="term-ps" id="termPs">${esc(TERM.sh.prompt())}</span><input id="termIn" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Commande" onkeydown="termKey(event)"></label></div>
     <details class="kbd-help"><summary>⌨️ Raccourcis du terminal</summary><ul>
       <li><kbd>Tab</kbd> compléter une commande ou un chemin (plusieurs choix : ils s’affichent)</li>
@@ -635,9 +635,9 @@ function tlab(id) {
   <div class="lab-grid">
     <div>
       <div class="card"><p>${md(ex.q)}</p>
-        ${ex.answer ? `<label class="small">Ta réponse</label><input class="xb-in" id="labAns" autocomplete="off" onkeydown="if(event.key==='Enter')labCheck()">` : ''}
+        ${ex.answer ? `<label class="small" for="labAns">Ta réponse</label><input class="xb-in" id="labAns" autocomplete="off" onkeydown="if(event.key==='Enter')labCheck()">` : ''}
         <div class="row"><button class="btn" onclick="labCheck()">✔ Vérifier</button><button class="btn ghost sm" onclick="termNew('${ex.id}');render()">↺ Recommencer</button></div>
-        <div id="labRes"></div></div>
+        <div id="labRes" role="status"></div></div>
       <div class="card hints"><b>Besoin d’aide ?</b> <span class="muted small">Indices progressifs : n’ouvre le suivant que si tu bloques encore.</span>
         <div id="hints">${ex.hints
           .slice(0, TERM.hint)
@@ -645,7 +645,7 @@ function tlab(id) {
           .join(
             '',
           )}${TERM.hint > 3 ? `<div class="hint sol"><b>Solution</b><pre class="console-ex">${esc(ex.solution)}</pre></div>` : ''}</div>
-        ${TERM.hint <= 3 ? `<button class="btn ghost sm" onclick="TERM.hint++;render()">${TERM.hint < 3 ? `Afficher l’indice ${TERM.hint + 1}` : 'Voir la solution'}</button>` : ''}</div>
+        ${TERM.hint <= 3 ? `<button class="btn ghost sm" onclick="termHint()">${TERM.hint < 3 ? `Afficher l’indice ${TERM.hint + 1}` : 'Voir la solution'}</button>` : ''}</div>
     </div>
     ${termHTML()}
   </div>`;
@@ -655,6 +655,13 @@ tlab.after = () => {
   if (o) o.scrollTop = o.scrollHeight;
   if (matchMedia('(hover: hover)').matches) $('#termIn')?.focus();
 };
+function termHint() {
+  const v = $('#labAns')?.value;
+  TERM.hint++;
+  render();
+  if (v) $('#labAns').value = v;
+  showTitle($('#hints').lastElementChild);
+}
 function labCheck() {
   const ex = LABS.find(l => l.id === TERM.id);
   if (!ex) return;

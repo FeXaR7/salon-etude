@@ -34,17 +34,18 @@ function tlab(id) {
   <h1>${t}</h1>
   <div class="card exq">${mqHTML(LB.Q, 0, 'L')}
     ${theoryBox(m, LB.Q.html + ' ' + LB.Q.parts.map(p => p.label).join(' ') + ' ' + LB.Q.title + ' ' + (LAB_HINT[id] || ''))}
-    <div class="row"><button class="btn" onclick="labCheck()">✔ Vérifier</button><button class="btn ghost sm" onclick="labNew('${id}');render()">🎲 Nouvel exercice</button></div>
+    <div class="row"><button class="btn" onclick="labCheck()">✔ Vérifier</button><button class="btn ghost sm" onclick="labNew('${id}');render();showTitle($('#view h1'))">🎲 Nouvel exercice</button></div>
     <div id="labRes">${LB.res ? labResHTML() : ''}</div></div>`;
 }
 tlab.after = id => (id === 'outils' ? toolsView.after() : LB && mxRestore(LB));
 function labResHTML() {
-  return `<p class="exq-res"><b>Score : <span id="labScore"></span></b></p>${mqResult(LB.Q, 0, LB.res, 'L0', LB.self)}<p class="muted small">✍️ Compare ta rédaction à la correction : à l’examen, c’est la justification qui rapporte les points, pas seulement le résultat.</p>`;
+  return `<p class="exq-res" id="labTop"><b>Score : <span id="labScore"></span></b></p>${mqResult(LB.Q, 0, LB.res, 'L0', LB.self)}<p class="muted small">✍️ Compare ta rédaction à la correction : à l’examen, c’est la justification qui rapporte les points, pas seulement le résultat.</p>`;
 }
 function labCheck() {
   LB.res = mqGrade(LB.Q, 0, 'L', LB.ans);
   $('#labRes').innerHTML = labResHTML();
   labScore();
+  showTitle($('#labTop'));
 }
 function labScore() {
   const got = Math.round(mqScore(LB.Q, LB.res, 'L0', LB.self) * 100) / 100,

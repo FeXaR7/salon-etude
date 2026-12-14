@@ -1590,6 +1590,8 @@ kbd {
 }
 
 details summary {
+  min-height: var(--tap);
+  padding: 10px 0;
   cursor: pointer;
   font-weight: 600;
 }
@@ -1766,6 +1768,7 @@ select,
   border-radius: 50%;
   display: grid;
   place-items: center;
+  align-content: center;
   font-size: 2.2rem;
   font-weight: 800;
   letter-spacing: -0.03em;
@@ -1992,7 +1995,7 @@ label.set input {
 
 .exam-bar {
   position: sticky;
-  top: calc(59px + env(safe-area-inset-top));
+  top: calc(64px + env(safe-area-inset-top));
   z-index: 15;
   display: flex;
   align-items: center;
@@ -2009,13 +2012,19 @@ label.set input {
 }
 
 .exam-bar .back {
-  margin: 0;
+  justify-content: center;
+  min-width: var(--tap);
+  margin: 0 -8px 0 -12px;
   font-size: 1.2rem;
 }
 
 .exam-title {
   flex: 1;
   min-width: 120px;
+  margin: 0;
+  font-size: 1rem;
+  letter-spacing: 0;
+  line-height: 1.3;
 }
 
 .exam-tabs {
@@ -2031,14 +2040,14 @@ label.set input {
 
 .exam-code {
   position: sticky;
-  top: calc(130px + env(safe-area-inset-top));
+  top: calc(136px + env(safe-area-inset-top));
   display: flex;
   flex-direction: column;
 }
 
 .exam-code .editor textarea {
   min-height: 0;
-  height: calc(100vh - 380px);
+  height: max(180px, calc(100vh - 530px));
   resize: none;
 }
 
@@ -2051,10 +2060,9 @@ label.set input {
   color: #c8ccd6;
 }
 
-.files button.on {
+.files button[aria-pressed="true"] {
   background: rgba(255, 255, 255, 0.14);
   color: #fff;
-  box-shadow: none;
 }
 
 .code-h .seg {
@@ -2114,6 +2122,15 @@ label.set input {
   margin: 5px 0;
 }
 
+.row > .sol {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.row > .sol[open] {
+  flex-basis: 100%;
+}
+
 .sol summary {
   color: var(--accent-text);
 }
@@ -2144,7 +2161,8 @@ label.set input {
 }
 
 .exq-score.zero {
-  background: var(--bad-bg);
+  background: var(--solid);
+  box-shadow: inset 0 0 0 1px var(--bad);
   color: var(--bad);
 }
 
@@ -2356,7 +2374,7 @@ label.set input {
   }
 
   .exam-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .exam-grid[data-tab="sujet"] .exam-code,
@@ -2373,7 +2391,7 @@ label.set input {
   }
 
   .exam-bar {
-    top: calc(57px + env(safe-area-inset-top));
+    top: calc(64px + env(safe-area-inset-top));
   }
 }
 
@@ -2849,6 +2867,7 @@ button.flame:hover {
 
 .xb-opts label {
   display: flex;
+  min-height: var(--tap);
   align-items: center;
   gap: 10px;
   padding: 10px 14px;
@@ -2892,11 +2911,6 @@ button.flame:hover {
   text-align: center;
   padding: 6px 2px !important;
   border-radius: 8px;
-}
-
-.seg.self button.on {
-  background: var(--accent-fill);
-  color: var(--on-accent);
 }
 
 .exq select {
@@ -3083,6 +3097,11 @@ body[data-route="labo"] main {
   font-weight: 600;
 }
 
+.term:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .term-line {
   display: flex;
   align-items: center;
@@ -3095,7 +3114,7 @@ body[data-route="labo"] main {
   background: transparent !important;
   border: 0 !important;
   padding: 0 0 0 2px !important;
-  color: #fff;
+  color: #fff !important;
   font: inherit;
   font-size: 16px;
   outline: none;
@@ -3104,7 +3123,7 @@ body[data-route="labo"] main {
 
 @media (max-width: 860px) {
   .lab-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .term-out {
@@ -3132,7 +3151,7 @@ body[data-route="labo"] main {
 .mx-part {
   margin: 12px 0;
 }
-.mx-part label {
+.mx-part > label {
   display: block;
   margin-bottom: 6px;
 }
@@ -3141,7 +3160,7 @@ body[data-route="labo"] main {
   align-items: center;
   gap: 10px;
 }
-.mx-part.inl label {
+.mx-part.inl > label {
   margin: 0;
   min-width: 9em;
 }
@@ -3149,8 +3168,10 @@ body[data-route="labo"] main {
   max-width: 220px;
 }
 .mx-rub {
-  display: block;
-  margin: 6px 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--tap);
 }
 .mx-graph,
 .mx-venn {
@@ -3252,3 +3273,31 @@ body[data-route="labo"] main {
 .theory p { margin: 0.5rem 0; }
 .fx-mini { margin: 0.3rem 0; padding-left: 1.1rem; }
 .fx-mini li { margin: 0.25rem 0; }
+
+/* examen en cours sur téléphone : la barre garde le titre, le temps et la remise */
+@media (max-width: 600px) {
+  .exam-bar {
+    gap: 8px;
+  }
+
+  .exam-bar .sub {
+    display: none;
+  }
+
+  .exam-title {
+    flex-basis: 0;
+    min-width: 48px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}
+
+/* l'élément ciblé au clavier ne doit pas finir sous les barres fixes */
+html {
+  scroll-padding: 80px 0 100px;
+}
+
+html:has(.exam-bar) {
+  scroll-padding-top: 190px;
+}

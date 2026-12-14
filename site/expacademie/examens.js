@@ -656,8 +656,10 @@ function xbStart(type, kind) {
     };
   else
     XB = { type, seed, v: practicalExam(seed), start: null, limit: 60 * 60, answers: {}, self: {} };
-  if (location.hash === '#/examens/session') render();
-  else location.hash = '#/examens/session';
+  if (location.hash === '#/examens/session') {
+    render();
+    showTitle($('#view h1'));
+  } else location.hash = '#/examens/session';
 }
 function xbQuit() {
   return !XB || XB.graded || confirm('Quitter l’examen ? Tes réponses seront perdues.')
@@ -683,33 +685,33 @@ const xbHead = (
   title,
   sub,
   pts,
-) => `<div class="exam-bar"><a class="back" href="#/examens" onclick="return xbQuit()" aria-label="Retour">←</a><b class="exam-title">${title}</b>
-  <span class="chip">${sub}</span><span class="chip timer" id="xbT">${hhmm(XB.limit)}</span><button class="btn sm" onclick="xbSubmit()">Remettre (/${pts})</button></div>`;
+) => `<div class="exam-bar"><a class="back" href="#/examens" onclick="return xbQuit()" aria-label="Retour">←</a><h1 class="exam-title">${title}</h1>
+  <span class="chip sub">${sub}</span><span class="chip timer" id="xbT">${hhmm(XB.limit)}</span><button class="btn sm" onclick="xbSubmit()">Remettre (/${pts})</button></div>`;
 
 function theoView() {
   CODES.length = 0;
   const field = (q, i) => {
     const n = 'q' + i;
     if (q.t === 'check')
-      return `<div class="xb-opts">${q.c.map((c, k) => `<label><input type="checkbox" name="${n}" value="${k}" onchange="xbSave(this)"> ${md(c)}</label>`).join('')}</div>`;
+      return `<div class="xb-opts" role="group" aria-labelledby="t_${n}">${q.c.map((c, k) => `<label><input type="checkbox" name="${n}" value="${k}" onchange="xbSave(this)"> ${md(c)}</label>`).join('')}</div>`;
     if (q.t === 'fat') {
       const idx = [...Array(q.to - q.from + 1)].map((_, k) => q.from + k);
       return `<div class="fat"><table><tr><th>indices</th>${idx.map(b => `<th>${b}</th>`).join('')}<th></th></tr><tr><td>…</td>${idx.map(b => `<td><input name="${n}_${b}" inputmode="numeric" onchange="xbSave(this)" aria-label="Entrée ${b}"></td>`).join('')}<td>…</td></tr></table></div>`;
     }
     const radio =
       q.t === 'radio_open'
-        ? `<div class="xb-opts">${q.c.map((c, k) => `<label><input type="radio" name="${n}r" value="${k}" onchange="xbSave(this)"> ${c}</label>`).join('')}</div>`
+        ? `<div class="xb-opts" role="radiogroup" aria-labelledby="t_${n}">${q.c.map((c, k) => `<label><input type="radio" name="${n}r" value="${k}" onchange="xbSave(this)"> ${c}</label>`).join('')}</div>`
         : '';
     return (
       radio +
       (q.t === 'short'
-        ? `<input class="xb-in" name="${n}" autocomplete="off" onchange="xbSave(this)">`
-        : `<textarea name="${n}" rows="4" onchange="xbSave(this)"></textarea>`)
+        ? `<input class="xb-in" name="${n}" aria-labelledby="t_${n}" autocomplete="off" onchange="xbSave(this)">`
+        : `<textarea name="${n}" aria-labelledby="t_${n}" rows="4" onchange="xbSave(this)"></textarea>`)
     );
   };
   return `${xbHead(XB.kind === 'jan25' ? 'EXP1T · Janvier 2025 (v3A)' : 'EXP1T · Examen blanc', 'Théorie · sans notes', 13)}
   <div class="card"><b>Consignes</b><ol class="small"><li>L’examen dure <b>40 minutes</b> et se déroule sans note ni PC (ici : sans regarder le cours).</li><li>Réponds de façon précise et complète, comme sur papier.</li></ol></div>
-  ${XB.qs.map((q, i) => `<div class="card exq"><div class="exq-h"><span class="qn">${i + 1}</span><h3 class="u-grow">${md(q.q).replace(/\*([^*]+)\*/g, '<i>$1</i>')}</h3><span class="muted small">/1</span></div>${q.code ? `<pre class="console-ex">${esc(q.code)}</pre>` : ''}${field(q, i)}</div>`).join('')}
+  ${XB.qs.map((q, i) => `<div class="card exq"><div class="exq-h"><span class="qn">${i + 1}</span><h2 class="h3 u-grow" id="t_q${i}">${md(q.q).replace(/\*([^*]+)\*/g, '<i>$1</i>')}</h2><span class="muted small">/1</span></div>${q.code ? `<pre class="console-ex">${esc(q.code)}</pre>` : ''}${field(q, i)}</div>`).join('')}
   <div class="row center"><button class="btn big" onclick="xbSubmit()">Remettre ma copie</button></div>`;
 }
 
@@ -717,12 +719,12 @@ function pratView() {
   CODES.length = 0;
   const v = XB.v,
     inp = (n, ph = '') =>
-      `<input class="xb-in mono" name="${n}" placeholder="${ph}" autocomplete="off" autocapitalize="off" spellcheck="false" onchange="xbSave(this)">`;
+      `<input class="xb-in mono" name="${n}" aria-labelledby="t_p${n[1]} l_${n}" placeholder="${ph}" autocomplete="off" autocapitalize="off" spellcheck="false" onchange="xbSave(this)">`;
   const ta = (n, rows = 3, mono) =>
-    `<textarea name="${n}" rows="${rows}" class="${mono ? 'mono' : ''}" spellcheck="false" onchange="xbSave(this)"></textarea>`;
-  const lbl = t => `<p class="u-m12-4 small">${t}</p>`;
+    `<textarea name="${n}" aria-labelledby="t_p${n[1]} l_${n}" rows="${rows}" class="${mono ? 'mono' : ''}" spellcheck="false" onchange="xbSave(this)"></textarea>`;
+  const lbl = (n, t) => `<p class="u-m12-4 small" id="l_${n}">${t}</p>`;
   const Q = (n, t, pts, body) =>
-    `<div class="card exq"><div class="exq-h"><span class="qn">${n}</span><h3 class="u-grow">${t}</h3><span class="muted small">(${pts} point${pts > 1 ? 's' : ''})</span></div>${body}</div>`;
+    `<div class="card exq"><div class="exq-h"><span class="qn">${n}</span><h3 class="u-grow" id="t_p${n}">${t}</h3><span class="muted small">(${pts} point${pts > 1 ? 's' : ''})</span></div>${body}</div>`;
   return `${xbHead('Examen pratique · Laboratoire', `Variante ${v.seed}`, 20)}
   <div class="card"><b>Consignes</b><ol class="small"><li>Cette partie dure environ <b>1 heure</b>.</li><li>Tu peux utiliser tes notes, mais pas internet.</li><li>Les lignes de commande doivent être données avec leurs options et arguments. Des <b>jokers</b> doivent être utilisés dans la mesure du possible.</li><li>Les deux parties sont indépendantes. Les questions marquées ⋆ sont nécessaires pour la suite.</li></ol></div>
   <h2 class="part"><span class="pn">1</span>Sur Linux</h2>
@@ -736,31 +738,31 @@ function pratView() {
     <p class="muted small">Le script supprime d’abord <code>~/examen1g12345</code> et <code>~/examen-git</code> s’ils existent. Sous Git-Bash, Windows ne gère pas vraiment les droits Unix : pour la question 6, la sortie de <code>ls -l</code> sur un vrai Linux serait <code>-rwxr--r--</code> pour <code>script1.sh</code>.</p>`,
   )}
   <div class="card warn-card small">Dans la suite, on ne s’intéresse qu’au dossier <code>examen1g12345</code>. Les chemins relatifs supposent que tu te trouves dans ce dossier.</div>
-  ${Q('2', 'La logique', 3, `<p>Quels sont les numéros de ligne du fichier <code>textes/txt1.txt</code> contenant le mot "logique" ?</p>${inp('p2a', 'ex. : 3, 8, 15')}${lbl('Donne une commande permettant d’obtenir cette réponse :')}${inp('p2b', '$ …')}`)}
-  ${Q('3', 'Les étudiants', 3, `<p>Le fichier <code>etudiants.csv</code> contient des données fictives : un matricule, un nom, un prénom et un âge. Quel est l’âge maximum d’un(e) étudiant(e) de la liste ? Inscris le nom et le prénom d’une personne ayant cet âge maximum.</p>${inp('p3a', 'Nom Prénom, âge')}${lbl('Fournis une commande affichant une ligne comprenant <b>exactement</b> : nom,prénom,âge (sans le matricule) d’une personne ayant l’âge maximum :')}${inp('p3b', '$ …')}`)}
-  ${Q('4', 'Les fichiers vides', 2, `<p>Au moyen d’une seule commande : compte le nombre de fichiers vides (taille 0) présents dans le dossier <code>examen1g12345</code> et ses sous-dossiers, et stocke ce résultat dans un fichier nommé <code>mesInfos.txt</code>.</p>${lbl('La commande utilisée est :')}${inp('p4a', '$ …')}${lbl('Pour t’entraîner (non noté) : que contient <code>mesInfos.txt</code> ?')}${inp('p4b')}`)}
-  ${Q('5', 'Les tailles', 3, `<p>Quelle commande utiliser pour afficher dans le terminal le nom du fichier le plus volumineux du dossier <code>brol</code> (ce fichier est unique) ?</p>${inp('p5a', '$ …')}${lbl('Fournis un <b>chemin d’accès absolu</b> vers celui-ci :')}${inp('p5b')}${lbl('Fournis un <b>chemin d’accès relatif au sous-dossier</b> <code>textes</code> vers ce même fichier :')}${inp('p5c')}`)}
+  ${Q('2', 'La logique', 3, `<p id="l_p2a">Quels sont les numéros de ligne du fichier <code>textes/txt1.txt</code> contenant le mot "logique" ?</p>${inp('p2a', 'ex. : 3, 8, 15')}${lbl('p2b', 'Donne une commande permettant d’obtenir cette réponse :')}${inp('p2b', '$ …')}`)}
+  ${Q('3', 'Les étudiants', 3, `<p id="l_p3a">Le fichier <code>etudiants.csv</code> contient des données fictives : un matricule, un nom, un prénom et un âge. Quel est l’âge maximum d’un(e) étudiant(e) de la liste ? Inscris le nom et le prénom d’une personne ayant cet âge maximum.</p>${inp('p3a', 'Nom Prénom, âge')}${lbl('p3b', 'Fournis une commande affichant une ligne comprenant <b>exactement</b> : nom,prénom,âge (sans le matricule) d’une personne ayant l’âge maximum :')}${inp('p3b', '$ …')}`)}
+  ${Q('4', 'Les fichiers vides', 2, `<p>Au moyen d’une seule commande : compte le nombre de fichiers vides (taille 0) présents dans le dossier <code>examen1g12345</code> et ses sous-dossiers, et stocke ce résultat dans un fichier nommé <code>mesInfos.txt</code>.</p>${lbl('p4a', 'La commande utilisée est :')}${inp('p4a', '$ …')}${lbl('p4b', 'Pour t’entraîner (non noté) : que contient <code>mesInfos.txt</code> ?')}${inp('p4b')}`)}
+  ${Q('5', 'Les tailles', 3, `<p id="l_p5a">Quelle commande utiliser pour afficher dans le terminal le nom du fichier le plus volumineux du dossier <code>brol</code> (ce fichier est unique) ?</p>${inp('p5a', '$ …')}${lbl('p5b', 'Fournis un <b>chemin d’accès absolu</b> vers celui-ci :')}${inp('p5b')}${lbl('p5c', 'Fournis un <b>chemin d’accès relatif au sous-dossier</b> <code>textes</code> vers ce même fichier :')}${inp('p5c')}`)}
   ${Q(
     '6',
     'Les scripts',
     5,
-    `<p>Qui possède les droits en exécution sur le script <code>scripts/script1.sh</code> ?</p>
-    <select name="p6a" onchange="xbSave(this)"><option value="">à choisir</option><option>le propriétaire seulement</option><option>le propriétaire et le groupe</option><option>tout le monde</option><option>personne</option></select>
-    ${lbl('Modifie les permissions pour que tout le monde puisse le lire et l’exécuter, mais pas le modifier. La commande utilisée est :')}${inp('p6b', '$ …')}
-    ${lbl('Exécute ce script. Explique en une phrase en français ce qu’il fait :')}${ta('p6c', 2)}
-    ${lbl('Écris toi-même, dans le dossier <code>scripts</code>, un script <code>monScript.sh</code> qui : 1. essaie de supprimer le dossier vide (du dossier courant) dont le nom est le premier paramètre du script ; 2. affiche "Dossier supprimé avec succès" si la suppression réussit ; 3. affiche un message d’erreur si la commande échoue (quelle que soit la raison). Le code de ton script est :')}${ta('p6d', 7, true)}
+    `<p id="l_p6a">Qui possède les droits en exécution sur le script <code>scripts/script1.sh</code> ?</p>
+    <select name="p6a" aria-labelledby="t_p6 l_p6a" onchange="xbSave(this)"><option value="">à choisir</option><option>le propriétaire seulement</option><option>le propriétaire et le groupe</option><option>tout le monde</option><option>personne</option></select>
+    ${lbl('p6b', 'Modifie les permissions pour que tout le monde puisse le lire et l’exécuter, mais pas le modifier. La commande utilisée est :')}${inp('p6b', '$ …')}
+    ${lbl('p6c', 'Exécute ce script. Explique en une phrase en français ce qu’il fait :')}${ta('p6c', 2)}
+    ${lbl('p6d', 'Écris toi-même, dans le dossier <code>scripts</code>, un script <code>monScript.sh</code> qui : 1. essaie de supprimer le dossier vide (du dossier courant) dont le nom est le premier paramètre du script ; 2. affiche "Dossier supprimé avec succès" si la suppression réussit ; 3. affiche un message d’erreur si la commande échoue (quelle que soit la raison). Le code de ton script est :')}${ta('p6d', 7, true)}
     <p class="muted small">Pour tester : le script de préparation a créé un dossier vide <code>vide_a_supprimer</code>. (L’énoncé original parle de « commande de création » au point 3 : il s’agit bien de la suppression.)</p>`,
   )}
   <h2 class="part"><span class="pn">2</span>Git</h2>
   <div class="card warn-card small">Pour répondre aux questions qui suivent, travaille avec Git-Bash. Ici, le « serveur » est le dépôt <code>~/examen-git/serveur.git</code> créé par le script.</div>
   ${Q('7', '⋆ Git · clone', 0, `<p>Clone le dépôt <code>~/examen-git/serveur.git</code> dans un dossier <code>~/examen-git/examen12345</code>.</p>`)}
-  ${Q('8', 'Git · Les commits', 1, `<p>Combien de commits ont déjà été effectués sur ce dépôt ?</p>${inp('p8', 'nombre')}`)}
+  ${Q('8', 'Git · Les commits', 1, `<p id="l_p8">Combien de commits ont déjà été effectués sur ce dépôt ?</p>${inp('p8', 'nombre')}`)}
   ${Q(
     '9',
     'Git · Enregistre ton travail',
     3,
     `<p>Ajoute à la racine du dépôt cloné un nouveau fichier texte nommé <code>infos.txt</code> contenant ton nom, ton prénom et ton matricule. Commite ce changement avec le message "ajout de mes informations". Propage le changement sur le serveur.</p>
-    ${lbl('Pour la correction : lance <code>git --git-dir="$HOME/examen-git/serveur.git" log --name-only --oneline -1</code> et colle sa sortie ici :')}${ta('p9', 3, true)}`,
+    ${lbl('p9', 'Pour la correction : lance <code>git --git-dir="$HOME/examen-git/serveur.git" log --name-only --oneline -1</code> et colle sa sortie ici :')}${ta('p9', 3, true)}`,
   )}
   <div class="row center"><button class="btn big" onclick="xbSubmit()">Remettre ma copie</button></div>`;
 }
@@ -780,6 +782,7 @@ function xbCopy(btn) {
 function xbGo() {
   XB.start = Date.now();
   render();
+  showTitle($('#view h1'));
 }
 
 // ---------- correction ----------
@@ -957,11 +960,14 @@ function xbSubmit(auto) {
   XB.res = XB.type === 'theo' ? gradeTheo() : gradePrat();
   XB.graded = true;
   render();
+  showTitle($('#view h1'));
   window.scrollTo(0, 0);
 }
+const selfSeg = (i, vals, labels) =>
+  `<div class="seg self" role="group" aria-label="Valeur de ta réponse">${vals.map((v, k) => `<button aria-pressed="${XB.self[i] === v}" onclick="xbSelf(${i},${v},this)">${labels[k]}</button>`).join('')}</div>`;
 function xbSelf(i, v, el) {
   XB.self[i] = v;
-  el.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === el));
+  el.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === el));
   xbTotal();
 }
 function xbTotal() {
@@ -1023,8 +1029,8 @@ function xbRecord() {
 function theoResult() {
   CODES.length = 0;
   return `<a class="back" href="#/examens">← Examens blancs</a>
-  <div class="card center"><p class="eyebrow muted">EXP1T · ${XB.kind === 'jan25' ? 'Janvier 2025' : 'Examen blanc'} · ${Math.floor(XB.secs / 60)} min</p><div class="u-p0 score" id="xbScore">0<small>/13</small></div>
-    <p class="muted" id="xbMissing"></p><button class="btn" id="xbSave" onclick="xbRecord()" disabled>Enregistrer ma note</button></div>
+  <div class="card center"><h1 class="eyebrow muted">EXP1T · ${XB.kind === 'jan25' ? 'Janvier 2025' : 'Examen blanc'} · ${Math.floor(XB.secs / 60)} min</h1><div class="u-p0 score" id="xbScore">0<small>/13</small></div>
+    <p class="muted" id="xbMissing" role="status"></p><button class="btn" id="xbSave" onclick="xbRecord()" disabled>Enregistrer ma note</button></div>
   ${XB.qs
     .map((q, i) => {
       const r = XB.res[i];
@@ -1038,9 +1044,9 @@ function theoResult() {
             ? `<p class="good-t">Points clés attendus :</p><ul class="small">${q.keys.map(k => `<li>${md(k)}</li>`).join('')}</ul>`
             : `<p class="good-t">Réponse : ${md(q.model)}</p>`;
       const sc = r.self
-        ? `<div class="row"><span class="small">${r.auto != null ? `Choix : ${r.auto ? '✓ +0,5' : '✗ 0'} · ` : ''}Ta justification vaut :</span>${r.self === 0.5 ? `<div class="seg self"><button onclick="xbSelf(${i},0,this)">0</button><button onclick="xbSelf(${i},1,this)">½</button></div>` : `<div class="seg self"><button onclick="xbSelf(${i},0,this)">0</button><button onclick="xbSelf(${i},0.5,this)">½</button><button onclick="xbSelf(${i},1,this)">1</button></div>`}</div>`
+        ? `<div class="row"><span class="small">${r.auto != null ? `Choix : ${r.auto ? '✓ +0,5' : '✗ 0'} · ` : ''}Ta justification vaut :</span>${r.self === 0.5 ? `${selfSeg(i, [0, 1], ['0', '½'])}` : `${selfSeg(i, [0, 0.5, 1], ['0', '½', '1'])}`}</div>`
         : `<span class="exq-score ${r.auto ? 'full' : 'zero'}">${r.auto} / 1</span>`;
-      return `<div class="card exq"><div class="exq-h"><span class="qn">${i + 1}</span><h3 class="u-grow">${md(q.q).replace(/\*([^*]+)\*/g, '<i>$1</i>')}</h3></div>
+      return `<div class="card exq"><div class="exq-h"><span class="qn">${i + 1}</span><h2 class="h3 u-grow">${md(q.q).replace(/\*([^*]+)\*/g, '<i>$1</i>')}</h2></div>
       <p class="small">Ta réponse : <span class="mono">${esc(r.your) || '<i class="muted">(vide)</i>'}</span></p>${model}${sc}</div>`;
     })
     .join('')}
@@ -1051,15 +1057,15 @@ function pratResult() {
   CODES.length = 0;
   const v = XB.v;
   return `<a class="back" href="#/examens">← Examens blancs</a>
-  <div class="card center"><p class="eyebrow muted">Examen pratique · variante ${v.seed} · ${Math.floor(XB.secs / 60)} min</p><div class="u-p0 score" id="xbScore">0<small>/20</small></div>
-    <p class="muted" id="xbMissing"></p><button class="btn" id="xbSave" onclick="xbRecord()" disabled>Enregistrer ma note</button></div>
+  <div class="card center"><h1 class="eyebrow muted">Examen pratique · variante ${v.seed} · ${Math.floor(XB.secs / 60)} min</h1><div class="u-p0 score" id="xbScore">0<small>/20</small></div>
+    <p class="muted" id="xbMissing" role="status"></p><button class="btn" id="xbSave" onclick="xbRecord()" disabled>Enregistrer ma note</button></div>
   ${XB.res
     .map(r => {
       const got = r.checks.reduce((a, [p, ok]) => a + (ok ? p : 0), 0);
-      return `<div class="card exq"><div class="exq-h"><span class="qn">${r.n}</span><h3 class="u-grow">Question ${r.n}</h3><span class="exq-score ${got === r.pts ? 'full' : got ? 'part' : 'zero'}">${got}${r.selfQ ? ' + ?' : ''} / ${r.pts}</span></div>
+      return `<div class="card exq"><div class="exq-h"><span class="qn">${r.n}</span><h2 class="h3 u-grow">Question ${r.n}</h2><span class="exq-score ${got === r.pts ? 'full' : got ? 'part' : 'zero'}">${got}${r.selfQ ? ' + ?' : ''} / ${r.pts}</span></div>
       <ul class="checks">${r.checks.map(([p, ok, m]) => `<li class="${ok ? 'okc' : 'bad-t'}">${ok ? '✓' : '✗'} ${esc(m)} <span class="muted">(${p} pt)</span></li>`).join('')}</ul>
       ${r.note ? `<p class="muted small">${r.note}</p>` : ''}
-      ${r.selfQ ? `<div class="exq-res"><p class="small">Ton explication de script1.sh : <i>${esc(r.selfQ.your) || '(vide)'}</i></p><p class="good-t small">Attendu : ${r.selfQ.model}</p><div class="row"><span class="small">Elle vaut :</span><div class="seg self"><button onclick="xbSelf(${r.n},0,this)">0</button><button onclick="xbSelf(${r.n},0.5,this)">½</button><button onclick="xbSelf(${r.n},1,this)">1</button></div></div></div>` : ''}
+      ${r.selfQ ? `<div class="exq-res"><p class="small">Ton explication de script1.sh : <i>${esc(r.selfQ.your) || '(vide)'}</i></p><p class="good-t small">Attendu : ${r.selfQ.model}</p><div class="row"><span class="small">Elle vaut :</span>${selfSeg(r.n, [0, 0.5, 1], ['0', '½', '1'])}</div></div>` : ''}
       ${r.n === 6 ? `<details class="sol"><summary>Voir une solution pour monScript.sh</summary><pre class="console-ex">${esc('#!/bin/bash\nif rmdir "$1"; then\n    echo "Dossier supprimé avec succès"\nelse\n    echo "Erreur : impossible de supprimer le dossier $1" >&2\nfi')}</pre></details>` : ''}
       ${r.n === 9 ? `<details class="sol"><summary>Voir les commandes attendues</summary><pre class="console-ex">${esc('cd ~/examen-git\ngit clone serveur.git examen12345\ncd examen12345\ngit log --oneline | wc -l\necho "Nom Prénom 12345" > infos.txt\ngit add infos.txt\ngit commit -m "ajout de mes informations"\ngit push')}</pre></details>` : ''}</div>`;
     })
