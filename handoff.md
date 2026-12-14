@@ -3,9 +3,9 @@
 ## 1. Objectif
 Le Salon d'étude est un site statique qui regroupe un hub, PyAcadémie, ExpAcadémie et MathAcadémie. Il est servi par `server.py` et doit respecter « le plus possible » le prompt qualité (sécurité, RGPD, accessibilité, performance, SEO, CI). « Terminé » veut dire : CI verte sur `main`, cases applicables cochées dans `CHECKLIST.md`, et aucun serveur local laissé ouvert.
 
-## 2. État actuel (dernière action : 2026-12-14 15:53 +01:00, commit `cf24c8d`)
+## 2. État actuel (dernière action : 2026-12-14 16:46 +01:00, commit `e880089`)
 - **Fonctionne :**
-  - CI GitHub Actions verte sur `cf24c8d` ; Lighthouse mesure aussi `mathacademie/` (lint ruff, `node --check`, pip-audit, 30 tests unittest + Playwright, Lighthouse avec accessibilité à 100) ;
+  - CI GitHub Actions verte sur `e880089` ; Lighthouse mesure aussi `mathacademie/` (lint ruff, `node --check`, pip-audit, 30 tests unittest + Playwright, Lighthouse avec accessibilité à 100) ;
   - `main` est synchronisé avec `origin/main` ;
   - aucun processus n'écoute sur les ports 8300 ni 8301.
 - **Partiel, assumé :**
@@ -77,6 +77,7 @@ git diff 1d3c9a7~1 4f839a3 --stat
 - `cc8afa8` : Labo et examens migrés. Champs nommés (`t_*`, `l_*` en `aria-labelledby`), `aria-pressed` sur les onglets et l’auto-évaluation (`selfSeg`), focus sur le titre après départ, remise et indice, terminal lisible en thème clair, plus de débordement à 375 px, barre d’examen compacte sur mobile, `scroll-padding` sous les barres fixes.
 - `1dd943f` : autres pages migrées. Réglages (`aria-pressed`, pastilles de 44 px, import au clavier), recherche commune `filtrer()` et message `#rien` dans `commun/methodes.js` (méthodes, pièges, formulaire), pièges sans débordement, minuteur mobile à la place des flammes, export Math nommé `mathacademie-progression-…`, page Confidentialité (trois académies, liens visibles, tableau lisible sur mobile).
 - `4a230f2`, `a13a37a`, `cf24c8d` : phase 4. Classement : « Chargement », « injoignable » ou vide. Python : un chargement coupé peut être relancé. Prof IA : 429 expliqué, question remise dans le champ, formulaire visible au-dessus du dock. `save()` prévient si le stockage est bloqué, `copier()` si la copie est refusée, `<noscript>` sur les pages JS. Puces et titres longs passent à la ligne. Tests : trois largeurs, pannes, sans JavaScript.
+- `e880089` : retouches tactiles. Les `:hover` sont dans `@media (hover: hover) and (pointer: fine)` (écrire les nouveaux au même endroit), `vh` devient `dvh`, réponse à l’appui, pas d’éclair gris, champs à 16 px au moins au doigt. Non essayé sur un vrai téléphone.
 
 ## 5. Tentatives échouées (ne pas refaire)
 - **`import anthropic` au démarrage du serveur :** il prenait plus de 15 s et faisait planter le lancement chez un ami (« anthropic » manquant). L'import n'a lieu que si une clé est définie.
