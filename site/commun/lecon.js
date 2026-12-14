@@ -17,7 +17,7 @@ function vizInit(root = document) {
 // déroulé pas à pas : frames = états, draw(frame, i) → HTML
 function stepper(el, frames, draw) {
   let i = 0;
-  el.innerHTML = `<div class="vz-stage"></div><div class="vz-ctrl"><button class="btn ghost sm" data-a="prev" aria-label="Étape précédente">◀</button><span class="vz-count"></span><button class="btn sm" data-a="next">Étape suivante ▶</button><button class="btn ghost sm" data-a="reset" aria-label="Recommencer">↺</button></div>`;
+  el.innerHTML = `<div class="vz-stage" aria-live="polite"></div><div class="vz-ctrl"><button class="btn ghost sm" data-a="prev" aria-label="Étape précédente">◀</button><span class="vz-count"></span><button class="btn sm" data-a="next">Étape suivante ▶</button><button class="btn ghost sm" data-a="reset" aria-label="Recommencer">↺</button></div>`;
   const stage = el.querySelector('.vz-stage'),
     count = el.querySelector('.vz-count');
   const show = () => {
@@ -48,12 +48,12 @@ const vzCells = (arr, on = () => false, dim = () => false, idx = i => i) =>
 // petits boutons d'options : opts = [[valeur, libellé]], onPick(valeur)
 function vzSeg(el, opts, cur, onPick) {
   el.innerHTML = opts
-    .map(([v, l]) => `<button class="${v === cur ? 'on' : ''}" data-sv="${v}">${l}</button>`)
+    .map(([v, l]) => `<button aria-pressed="${v === cur}" data-sv="${v}">${l}</button>`)
     .join('');
   el.onclick = e => {
     const b = e.target.closest('button');
     if (!b) return;
-    el.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    el.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
     onPick(b.dataset.sv);
   };
 }
@@ -81,6 +81,12 @@ function lessonCheck(mid) {
   }, 700);
   return true;
 }
+function lessonGo(id) {
+  const h = document.getElementById(id);
+  h.tabIndex = -1;
+  h.focus({ preventScroll: true });
+  h.scrollIntoView({ behavior: 'smooth' });
+}
 function lessonHTML(m) {
   const X = (typeof LESSON_EXTRA !== 'undefined' && LESSON_EXTRA[m.id]) || {},
     viz = X.viz || [];
@@ -98,11 +104,11 @@ function lessonHTML(m) {
   return `<a class="back" href="#/cours">← Tous les chapitres</a>
   <div class="u-m0 row"><span class="chip">${m.ch}</span><span class="chip">${m.td}</span>${m.level === 'Piégeux' ? '<span class="chip qrm">⚠️ Chapitre piégeux</span>' : ''}${S.read[m.id] ? '<span class="chip okc">✓ Leçon validée</span>' : ''}</div>
   <h1>${m.icon} ${m.title}</h1>
-  <nav class="lesson-tabs"><a href="#theorie" onclick="event.preventDefault();document.getElementById('theorie').scrollIntoView({behavior:'smooth'})">📖 1 · Théorie</a><a href="#pratique" onclick="event.preventDefault();document.getElementById('pratique').scrollIntoView({behavior:'smooth'})">🧪 2 · Pratique <b>${p.done}/${p.total}</b></a></nav>
+  <nav class="lesson-tabs"><a href="#theorie" onclick="event.preventDefault();lessonGo('theorie')">📖 1 · Théorie</a><a href="#pratique" onclick="event.preventDefault();lessonGo('pratique')">🧪 2 · Pratique <b>${p.done}/${p.total}</b></a></nav>
   <h2 class="part" id="theorie"><span class="pn">1</span>Théorie</h2>
   ${X.situation ? `<div class="card situation"><b>🌍 Dans la vraie vie</b><p>${md(X.situation)}</p></div>` : ''}
   <div class="card activate"><b>🧠 Avant de lire</b><p>${md(m.intro)}</p>
-    <textarea placeholder="Écris ce que tu sais déjà, même approximatif…"></textarea>
+    <textarea aria-label="Ce que tu sais déjà" placeholder="Écris ce que tu sais déjà, même approximatif…"></textarea>
     <small class="muted">Rappeler ce que tu sais déjà aide les nouvelles notions à s’y accrocher.</small></div>
   ${after(-1)}
   ${m.sections.map((s, k) => `<section class="lesson"><h2>${s.h}</h2>${s.p ? `<p>${md(s.p)}</p>` : ''}${s.code ? code(s.code, { out: s.out, predict: s.predict, noRun: s.noRun }) : ''}</section>${after(k)}`).join('')}
@@ -110,8 +116,8 @@ function lessonHTML(m) {
   <div class="card pieges"><h2>⚠️ Pièges fréquents</h2><ul>${m.pieges.map(x => `<li>${md(x)}</li>`).join('')}</ul></div>
   ${m.exam ? `<div class="card exam-card"><h2>🎓 ${typeof LESSON_EXAM_TITLE !== 'undefined' ? LESSON_EXAM_TITLE : 'À savoir faire'}</h2><p>${md(m.exam)}</p></div>` : ''}
   <div class="card recall"><h2>🔁 Rappel actif</h2><p>Sans remonter la page, réponds :</p><p class="q">${md(m.recall.q)}</p>
-    <textarea placeholder="Ta réponse…"></textarea>
-    <button class="u-mt10 btn ghost" onclick="this.nextElementSibling.hidden=false;this.remove()">Comparer avec la réponse</button>
+    <textarea aria-label="Ta réponse au rappel actif" placeholder="Ta réponse…"></textarea>
+    <button class="u-mt10 btn ghost" onclick="const r=this.nextElementSibling;r.hidden=false;this.remove();showTitle(r)">Comparer avec la réponse</button>
     <div hidden><div class="answer">${md(m.recall.a)}</div><p class="muted small">Compare honnêtement : qu’est-ce qui était correct, incomplet, faux ou manquant ?</p></div></div>
   ${blurtCard(m)}
   <h2 class="part" id="pratique"><span class="pn">2</span>Pratique</h2>
@@ -199,13 +205,15 @@ function blurtCard(m) {
 function blurtStart(mid) {
   const m = modOf(mid),
     t0 = Date.now(),
-    ov = document.createElement('div');
+    ov = document.createElement('dialog');
   ov.className = 'blurt-ov';
+  ov.setAttribute('aria-label', 'Blurting');
   ov.innerHTML = `<div class="blurt-box"><div class="blurt-h"><b>🧠 Blurting : ${m.icon} ${m.title}</b><span class="blurt-t">0:00</span></div>
     <p class="muted">Écris tout ce dont tu te souviens : définitions, règles, exemples, pièges… en vrac, sans regarder.</p>
-    <textarea placeholder="Vide ta mémoire ici…"></textarea>
+    <textarea aria-label="Tout ce dont tu te souviens" placeholder="Vide ta mémoire ici…"></textarea>
     <div class="row"><button class="btn" data-a="end">J’ai fini → comparer</button><button class="btn ghost" data-a="quit">Annuler</button></div></div>`;
   document.body.append(ov);
+  ov.showModal();
   document.body.style.overflow = 'hidden';
   const ta = ov.querySelector('textarea');
   ta.focus();
@@ -214,11 +222,15 @@ function blurtStart(mid) {
     ov.querySelector('.blurt-t').textContent =
       `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   }, 1000);
+  // Échap ferme, sauf si ça effacerait un texte déjà écrit
+  ov.oncancel = e => ov.contains(ta) && ta.value.trim() && e.preventDefault();
   const close = () => {
     clearInterval(tm);
+    ov.close(); // rend le focus au bouton de départ
     ov.remove();
     document.body.style.overflow = '';
   };
+  ov.onclose = close;
   ov.onclick = e => {
     const a = e.target.closest('[data-a]')?.dataset.a;
     if (!a) return;
@@ -237,6 +249,7 @@ function blurtStart(mid) {
         <div class="blurt-cmp"><ul class="blurt-pts">${pts.map(p => `<li><label><input type="checkbox" ${blurtMatch(p, txt) ? 'checked' : ''}><span>${md(p)}</span></label></li>`).join('')}</ul>
         <div><small class="muted">Ce que tu as écrit</small><pre class="blurt-mine">${esc(ta.value)}</pre></div></div>
         <div class="row"><button class="btn" data-a="save">Enregistrer le résultat</button><button class="btn ghost" data-a="quit">Fermer</button></div>`;
+      showTitle(ov.querySelector('.blurt-h b'));
     }
     if (a === 'save') {
       const box = [...ov.querySelectorAll('.blurt-pts input')],

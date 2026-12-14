@@ -116,7 +116,7 @@ VIZ.arbre = {
         `<div class="u-mono u-lh19">${T.map(p => {
           const d = p === '/' ? 0 : p.split('/').length - 1,
             n = p === '/' ? '/' : p.split('/').pop();
-          return `<div style="padding-left:${d * 22}px">${d ? '└─ ' : ''}<button class="vz-btn" data-p="${p}" style="padding:2px 9px;${p === cwd ? 'background:var(--accent);color:var(--on-accent)' : p === dst ? 'outline:2px solid #34c759' : ''}">${p === cwd ? '📍 ' : '📁 '}${esc(n)}</button></div>`;
+          return `<div style="padding-left:${d * 22}px">${d ? '└─ ' : ''}<button class="vz-btn" data-p="${p}" style="padding:2px 9px;${p === cwd ? 'background:var(--accent-fill);color:var(--on-accent)' : p === dst ? 'outline:2px solid #34c759' : ''}">${p === cwd ? '📍 ' : '📁 '}${esc(n)}</button></div>`;
         }).join('')}</div>` +
         `<div class="vz-out">$ pwd\n${cwd}\n\n# aller dans ${dst} :\ncd ${dst}${' '.repeat(Math.max(1, 30 - dst.length))}# absolu : part de /\ncd ${rel(cwd, dst)}${' '.repeat(Math.max(1, 30 - rel(cwd, dst).length))}# relatif : part d’ici${tilde(dst) ? `\ncd ${tilde(dst)}${' '.repeat(Math.max(1, 30 - tilde(dst).length))}# ~ = ton home` : ''}</div>` +
         `<div class="row"><button class="vz-btn" data-go>📍 Y aller (cd)</button></div>` +
@@ -471,7 +471,7 @@ VIZ.blocs = {
   init(el) {
     const col = { A: '#0a84ff', B: '#ff9f0a', C: '#bf5af2', D: '#34c759' };
     const disk = (d, n) =>
-      `<div class="vz-cells">${d.map((x, i) => `<div class="vz-cell"><span class="c" style="${x ? `background:${col[x]};color:#fff` : ''}">${x || '·'}</span><span class="i">${i}</span></div>`).join('')}</div>${vzNote(n)}`;
+      `<div class="vz-cells">${d.map((x, i) => `<div class="vz-cell"><span class="c" style="${x ? `background:${col[x]};color:#111` : ''}">${x || '·'}</span><span class="i">${i}</span></div>`).join('')}</div>${vzNote(n)}`;
     const show = k => {
       const c = k === 'c',
         base = 'AAAABBBCCCC'.split('').concat(Array(5).fill(''));
@@ -640,7 +640,7 @@ VIZ.tourniquet = {
         if (file.length) sw++;
       }
       $$(el, '[data-v]').innerHTML =
-        `<div class="vz-cells">${tl.map((i, k) => `<div class="vz-cell"><span class="c" style="background:${P[i][2]};color:#fff;font-size:.8rem">${P[i][0]}</span><span class="i">${k}</span></div>`).join('')}</div>` +
+        `<div class="vz-cells">${tl.map((i, k) => `<div class="vz-cell"><span class="c" style="background:${P[i][2]};color:#111;font-size:.8rem">${P[i][0]}</span><span class="i">${k}</span></div>`).join('')}</div>` +
         `<div class="vz-out">Durées : P1 = 5, P2 = 3, P3 = 4\nFin : ${Object.entries(end)
           .map(([p, x]) => `${p} à t=${x}`)
           .join(', ')}\nChangements de contexte : ${sw}</div>` +

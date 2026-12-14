@@ -400,7 +400,7 @@ VIZ.ifflow = {
       $$(el, '[data-nv]').textContent = n;
       const hit = R.findIndex(([c], i) => c === null || n >= [16, 14, 10][i]);
       $$(el, '[data-v]').innerHTML =
-        `<div class="u-col vz-stack">${R.map(([c, r], i) => `<div class="vz-frame ${i === hit ? 'ok' : i < hit ? 'err' : ''}" style="${i > hit ? 'opacity:.4' : ''}">${i ? (c ? 'elif' : 'else') : 'if'} ${c ? esc(c) + ' ' : ''}: → "${r}" ${i < hit ? '✗ faux, on continue' : i === hit ? '✓ exécuté, on sort' : '(jamais testé)'}</div>`).join('')}</div>` +
+        `<div class="u-col vz-stack">${R.map(([c, r], i) => `<div class="vz-frame ${i === hit ? 'ok' : i < hit ? 'err' : ''}" style="${i > hit ? 'opacity:.7' : ''}">${i ? (c ? 'elif' : 'else') : 'if'} ${c ? esc(c) + ' ' : ''}: → "${r}" ${i < hit ? '✗ faux, on continue' : i === hit ? '✓ exécuté, on sort' : '(jamais testé)'}</div>`).join('')}</div>` +
         vzNote(
           'Python teste **de haut en bas** et s’arrête au **premier** vrai. D’où la règle : la condition la plus contraignante d’abord (16 avant 10).',
         );
@@ -565,7 +565,7 @@ VIZ.recursion = {
 VIZ.slicing = {
   title: 'Indices et tranches : s[début:fin:pas]',
   html: () =>
-    `<div class="vz-row"><label>s = <input data-s value="Python!" maxlength="16" class="vz-mono"></label></div><div class="vz-row vz-mono">s[<input type="number" data-a value="1">:<input type="number" data-b value="4">:<input type="number" data-c value="1">]</div><div data-v></div><div class="vz-out" data-o></div>`,
+    `<div class="vz-row"><label>s = <input data-s value="Python!" maxlength="16" class="vz-mono"></label></div><div class="vz-row vz-mono">s[<input type="number" data-a value="1" aria-label="Début">:<input type="number" data-b value="4" aria-label="Fin">:<input type="number" data-c value="1" aria-label="Pas">]</div><div data-v></div><div class="vz-out" data-o></div>`,
   init(el) {
     const show = () => {
       const s = [...$$(el, '[data-s]').value],

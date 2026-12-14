@@ -5,11 +5,15 @@
   flex-wrap: wrap;
   margin: 4px 0 6px;
   position: sticky;
-  top: calc(62px + env(safe-area-inset-top));
+  top: calc(72px + env(safe-area-inset-top));
   z-index: 10;
 }
 
 .lesson-tabs a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap);
   padding: 8px 16px;
   border-radius: 999px;
   background: var(--glass-strong);
@@ -95,6 +99,23 @@
   margin: 10px 0 0;
 }
 
+/* titres d'arrivée des onglets : dégagés de la barre et des onglets collants */
+.part[id] {
+  scroll-margin-top: 130px;
+}
+
+/* lignes de 75 caractères au plus */
+body[data-route="cours"] main :is(p, li) {
+  max-width: 75ch;
+}
+
+/* un schéma trop large défile dans son cadre, pas la page */
+.viz-b {
+  overflow-x: auto;
+  margin: -3px;
+  padding: 3px;
+}
+
 .vz-stage {
   min-height: 120px;
 }
@@ -156,6 +177,7 @@
 
 .vz-row input,
 .vz-row select {
+  min-height: var(--tap);
   padding: 7px 10px;
   border-radius: 10px;
 }
@@ -178,6 +200,8 @@
 
 .vz-seg button,
 .vz-btn {
+  min-width: var(--tap);
+  min-height: var(--tap);
   font: inherit;
   font-size: 0.86rem;
   font-weight: 600;
@@ -189,7 +213,7 @@
   cursor: pointer;
 }
 
-.vz-seg button.on {
+.vz-seg button[aria-pressed="true"] {
   background: var(--accent-fill);
   color: var(--on-accent);
   border-color: transparent;
@@ -316,7 +340,7 @@
 }
 
 .vz-cell.dim .c {
-  opacity: 0.45;
+  opacity: 0.65;
 }
 
 /* boîtes empilées (pile d'appels, couches) */
@@ -341,6 +365,8 @@
 }
 
 .vz-frame.err {
+  margin-top: 0;
+  color: var(--text);
   border-left-color: #ff3b30;
   background: var(--bad-bg);
 }
@@ -441,6 +467,13 @@
 }
 
 .blurt-ov {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  color: var(--text);
   position: fixed;
   inset: 0;
   z-index: 200;
@@ -503,6 +536,7 @@
 }
 
 .blurt-pts label {
+  min-height: var(--tap);
   display: flex;
   gap: 10px;
   align-items: flex-start;
@@ -559,6 +593,8 @@
 }
 
 .bk-x {
+  min-width: var(--tap);
+  min-height: var(--tap);
   border: 0;
   background: none;
   color: var(--muted);

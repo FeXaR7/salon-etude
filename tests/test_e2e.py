@@ -107,6 +107,37 @@ class Parcours(unittest.TestCase):
                     expect(p.locator("#sheet")).to_be_hidden()
                     expect(p.locator(".more")).to_be_focused()
 
+    def test_cours_accessible(self):
+        """Toutes les leçons à 375 px : contraste, cibles, champs nommés, rien ne déborde."""
+        p = self.page
+        p.set_viewport_size({"width": 375, "height": 800})
+        check = (Path(__file__).parent / "contraste.js").read_text(encoding="utf-8")
+        figer = "*,*::before,*::after{transition:none!important;animation:none!important}"
+        sans_nom = """() => [...document.querySelectorAll('#view :is(input, select, textarea)')]
+            .filter(e => e.checkVisibility() && !e.labels?.length && !e.ariaLabel).map(e => e.outerHTML)"""
+        deborde = "document.documentElement.scrollWidth > document.documentElement.clientWidth"
+        for acad in ("pyacademie", "expacademie", "mathacademie"):
+            p.goto(f"{self.url}/{acad}/#/cours")
+            p.add_style_tag(content=figer)
+            for lecon in ["", *p.evaluate("MODULES.map(m => m.id)")]:
+                p.evaluate("id => { location.hash = '#/cours/' + id; }", lecon)
+                p.wait_for_selector(".essentiel, .pieges" if lecon else ".card.mod")
+                for theme in ("light", "dark"):
+                    with self.subTest(acad=acad, lecon=lecon, theme=theme):
+                        p.evaluate("t => { S.theme = t; applyUI(); }", theme)
+                        self.assertEqual(p.evaluate(check), [])
+                        self.assertEqual(p.evaluate(sans_nom), [])
+                        self.assertFalse(p.evaluate(deborde))
+            # blurting : Échap garde un texte déjà écrit, ferme sinon
+            p.click(".blurt .btn")
+            p.fill("dialog textarea", "notes")
+            p.keyboard.press("Escape")
+            expect(p.locator("dialog textarea")).to_have_value("notes")
+            p.fill("dialog textarea", "")
+            p.keyboard.press("Escape")
+            expect(p.locator("dialog")).to_have_count(0)
+            expect(p.locator(".blurt .btn")).to_be_focused()
+
     def test_accueil_accessible(self):
         """Accueil : contraste, cibles de 44 px, rien ne déborde, pas de bloc de partage sans lien."""
         p = self.page

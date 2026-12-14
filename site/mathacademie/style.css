@@ -169,7 +169,7 @@ select {
   font: inherit;
   color: var(--text);
   background: var(--fill);
-  border: 1px solid transparent;
+  border: 1px solid var(--edge);
   border-radius: 12px;
   padding: 10px 12px;
 }
@@ -1277,6 +1277,16 @@ kbd {
   font-weight: 600;
 }
 
+.pager a {
+  padding: 12px 0;
+}
+
+/* fonds toujours sombres */
+.cmdline input::placeholder,
+.editor textarea::placeholder {
+  color: #98989f;
+}
+
 .tbl {
   display: grid;
   gap: 8px;
@@ -1326,6 +1336,8 @@ kbd {
 }
 
 .mini {
+  min-width: var(--tap);
+  min-height: var(--tap);
   font: inherit;
   font-size: 0.76rem;
   font-weight: 600;
@@ -1386,7 +1398,7 @@ kbd {
   font: 600 0.68rem var(--font);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #6b7280;
+  color: #9aa3b8;
   margin-bottom: 4px;
 }
 
@@ -1721,9 +1733,8 @@ details summary {
   color: var(--bad);
 }
 
-/* titres qui reçoivent le focus par script : annoncés, sans cadre */
-h1[tabindex],
-h2[tabindex] {
+/* éléments qui reçoivent le focus par script : annoncés, sans cadre */
+[tabindex="-1"] {
   outline: none;
   scroll-margin-top: 80px;
 }

@@ -343,7 +343,7 @@ function code(src, o = {}) {
   let out = '';
   if (o.out != null)
     out = o.predict
-      ? `<div class="predict">🤔 <b>Cherche la réponse</b> avant de regarder.<button class="mini" onclick="this.parentNode.nextElementSibling.hidden=false;this.parentNode.remove()">Voir la solution</button></div><div class="out" hidden>${esc(o.out)}</div>`
+      ? `<div class="predict">🤔 <b>Cherche la réponse</b> avant de regarder.<button class="mini" onclick="const r=this.parentNode.nextElementSibling;r.hidden=false;this.parentNode.remove();showTitle(r)">Voir la solution</button></div><div class="out" hidden>${esc(o.out)}</div>`
       : `<div class="out">${esc(o.out)}</div>`;
   return `<div class="code"><div class="code-h"><span>✏️ Exemple résolu</span><span class="code-btns">${btns}</span></div><pre>${esc(src)}</pre>${out}<div class="out live" hidden></div></div>`;
 }
@@ -713,7 +713,7 @@ function cours(id) {
         x,
         i,
       ) => `<a class="card mod" href="#/cours/${x.id}"><div class="mod-top"><span class="mod-ico">${x.icon}</span><span class="chip">${x.ch}</span></div>
-      <h3>${i + 1}. ${x.title}</h3><p class="muted small">${x.desc}</p><small class="muted">${x.td}</small><span class="bar"><span style="width:${mastery(x.id)}%"></span></span>
+      <h2 class="h3">${i + 1}. ${x.title}</h2><p class="muted small">${x.desc}</p><small class="muted">${x.td}</small><span class="bar"><span style="width:${mastery(x.id)}%"></span></span>
       ${masteryLine(x.id)}</a>`,
     ).join('')}</div>`;
   lessonCheck(m.id);

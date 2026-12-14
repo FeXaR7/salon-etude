@@ -257,7 +257,7 @@
   font-weight: 400;
 }
 
-.input::placeholder {
+::placeholder {
   color: var(--muted);
   opacity: 1;
 }
