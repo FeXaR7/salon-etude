@@ -33,7 +33,7 @@ body {
   background: var(--bg);
   color: var(--text);
   -webkit-font-smoothing: antialiased;
-  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 /* fonds d'écran */
@@ -231,8 +231,10 @@ body[data-route="examen"] main {
   transition: transform 0.3s;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .logo:hover .logo-mark {
   transform: rotate(-8deg) scale(1.08);
+}
 }
 
 .topbar {
@@ -290,8 +292,10 @@ body[data-route="examen"] main {
   transition: transform 0.35s;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .icon-btn:hover {
   transform: rotate(60deg);
+}
 }
 
 .mini-timer {
@@ -355,13 +359,21 @@ body[data-route="examen"] main {
     box-shadow 0.3s;
 }
 
-.dock:hover,
 .dock:focus-within {
   opacity: 1;
   padding: 9px 11px;
   box-shadow:
     0 18px 50px rgba(0, 0, 0, 0.26),
     inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+@media (hover: hover) and (pointer: fine) {
+.dock:hover {
+  opacity: 1;
+  padding: 9px 11px;
+  box-shadow:
+    0 18px 50px rgba(0, 0, 0, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
 }
 
 .di {
@@ -384,8 +396,10 @@ body[data-route="examen"] main {
     background 0.2s;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .dock:hover .di {
   --s: 1.15;
+}
 }
 
 .di i {
@@ -395,8 +409,10 @@ body[data-route="examen"] main {
   transition: font-size 0.18s ease-out;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .di:hover {
   background: var(--glass-strong);
+}
 }
 
 .di.on::after {
@@ -435,10 +451,15 @@ body[data-route="examen"] main {
   box-shadow: var(--shadow);
 }
 
-.di:hover .dl,
 .di:focus-visible .dl {
   opacity: 1;
   transform: translate(-50%, 0);
+}
+@media (hover: hover) and (pointer: fine) {
+.di:hover .dl {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
 }
 
 .di.launch i {
@@ -479,13 +500,16 @@ body[data-route="examen"] main {
     border-radius: 30px;
   }
 
-  .dock:hover,
   .dock:focus-within {
     padding: 6px;
   }
+@media (hover: hover) and (pointer: fine) {
+.dock:hover {
+    padding: 6px;
+  }
+}
 
-  .dock .di,
-  .dock:hover .di {
+  .dock .di {
     --s: 1;
     width: 62px;
     height: 52px;
@@ -494,6 +518,17 @@ body[data-route="examen"] main {
     grid-template-rows: 1fr auto;
     padding-top: 6px;
   }
+@media (hover: hover) and (pointer: fine) {
+.dock:hover .di {
+    --s: 1;
+    width: 62px;
+    height: 52px;
+    border-radius: 24px;
+    background: transparent;
+    grid-template-rows: 1fr auto;
+    padding-top: 6px;
+  }
+}
 
   .di i {
     font-size: 22px;
@@ -764,8 +799,10 @@ kbd {
   cursor: pointer;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .grp-r.link:hover {
   background: var(--fill);
+}
 }
 
 .grp-r.danger b {
@@ -829,8 +866,10 @@ kbd {
   position: relative;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .sw:hover {
   transform: scale(1.1);
+}
 }
 
 .sw[aria-pressed="true"] {
@@ -1048,8 +1087,10 @@ kbd {
   transition: transform 0.2s;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .stat:hover {
   transform: translateY(-3px);
+}
 }
 
 .stat .ico {
@@ -1076,8 +1117,10 @@ kbd {
   transition: transform 0.2s;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .exam-promo:hover {
   transform: translateY(-2px);
+}
 }
 
 .exam-promo > div {
@@ -1158,8 +1201,10 @@ kbd {
   border-top: 1px solid var(--line);
 }
 
+@media (hover: hover) and (pointer: fine) {
 .path-item:hover {
   background: var(--fill);
+}
 }
 
 .pi-ico {
@@ -1201,9 +1246,11 @@ kbd {
     box-shadow 0.2s;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .mod:hover {
   transform: translateY(-3px);
   box-shadow: 0 16px 36px rgba(0, 0, 0, 0.1);
+}
 }
 
 .mod-top {
@@ -1359,8 +1406,10 @@ kbd {
   cursor: pointer;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .mini:hover {
   background: rgba(255, 255, 255, 0.17);
+}
 }
 
 .code pre {
@@ -1615,8 +1664,10 @@ details summary {
   transition: transform 0.2s;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .modes .card:hover {
   transform: translateY(-3px);
+}
 }
 
 .quiz-head {
@@ -1694,8 +1745,10 @@ details summary {
     transform 0.1s;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .opt:hover:not(:disabled) {
   border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+}
 }
 
 .opt:active:not(:disabled) {
@@ -1996,11 +2049,13 @@ label.set input {
     box-shadow 0.2s;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .mode-card:hover {
   transform: translateY(-3px);
   box-shadow:
     0 0 0 2px var(--accent),
     var(--shadow);
+}
 }
 
 .exam-bar {
@@ -2057,7 +2112,7 @@ label.set input {
 
 .exam-code .editor textarea {
   min-height: 0;
-  height: max(180px, calc(100vh - 530px));
+  height: max(180px, calc(100dvh - 530px));
   resize: none;
 }
 
@@ -2402,7 +2457,7 @@ label.set input {
   }
 
   .exam-code .editor textarea {
-    height: 52vh;
+    height: 52dvh;
   }
 
   .exam-bar {
@@ -2670,9 +2725,11 @@ button.flame {
   cursor: pointer;
 }
 
+@media (hover: hover) and (pointer: fine) {
 button.flame:hover {
   background: var(--tint);
   color: var(--text);
+}
 }
 
 .top-right {
@@ -2720,9 +2777,11 @@ button.flame:hover {
   font-size: 1.2rem;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .icon-btn.sm:hover {
   transform: none;
   background: var(--tint);
+}
 }
 
 .icon-btn:disabled {
@@ -2942,13 +3001,15 @@ button.lvl {
   text-align: left;
 }
 
+@media (hover: hover) and (pointer: fine) {
 button.lvl:hover {
   background: var(--tint);
+}
 }
 
 .xp-pop {
   width: min(340px, calc(100vw - 24px));
-  max-height: min(70vh, 560px);
+  max-height: min(70dvh, 560px);
   overflow-y: auto;
 }
 
@@ -3089,7 +3150,7 @@ body[data-route="labo"] main {
 
 .term-out {
   padding: 12px 14px 0;
-  height: min(52vh, 460px);
+  height: min(52dvh, 460px);
   overflow-y: auto;
   overflow-x: auto;
 }
@@ -3142,7 +3203,7 @@ body[data-route="labo"] main {
   }
 
   .term-out {
-    height: 42vh;
+    height: 42dvh;
   }
 
   .term {

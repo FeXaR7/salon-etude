@@ -168,8 +168,10 @@
     box-shadow 0.2s;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .btn:hover {
   box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 32%, transparent);
+}
 }
 
 .btn:active {
@@ -391,9 +393,13 @@ a.card {
   cursor: pointer;
 }
 
-.menu > :is(a, button):hover,
 .menu > [aria-current="page"] {
   background: var(--fill);
+}
+@media (hover: hover) and (pointer: fine) {
+.menu > :is(a, button):hover {
+  background: var(--fill);
+}
 }
 
 /* ---------- états : retour, vide, chargement ---------- */
@@ -447,5 +453,32 @@ a.card {
   .skeleton {
     animation: none;
     transition: none;
+  }
+}
+
+/* au doigt : réponse dès l'appui, sans éclair gris, sélection de texte ni double-tap pour zoomer */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:where(a, button, summary, [role="button"], label) {
+  touch-action: manipulation;
+}
+
+:where(button, [role="button"], .btn, .di) {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+:where(button:not(:disabled), [role="button"], a.card, a.mod, a.stat, a.path-item, a.di, a.mini):active {
+  transform: scale(0.98);
+}
+
+/* iOS zoome sur un champ dont le texte fait moins de 16 px */
+@media (pointer: coarse) {
+  input:where(:not([type="checkbox"], [type="radio"], [type="range"])),
+  select,
+  textarea {
+    font-size: max(16px, 1em);
   }
 }

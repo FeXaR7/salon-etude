@@ -516,7 +516,7 @@ body[data-route="cours"] main :is(p, li) {
 
 .blurt-box textarea {
   width: 100%;
-  min-height: 45vh;
+  min-height: 45dvh;
   margin: 8px 0 12px;
   box-sizing: border-box;
 }
@@ -564,7 +564,7 @@ body[data-route="cours"] main :is(p, li) {
   border-radius: 12px;
   padding: 10px 12px;
   margin: 4px 0 0;
-  max-height: 50vh;
+  max-height: 50dvh;
   overflow: auto;
 }
 
@@ -692,8 +692,10 @@ body[data-route="cours"] main :is(p, li) {
   transition: background 0.2s;
 }
 
+@media (hover: hover) and (pointer: fine) {
 .hub-btn:hover {
   background: color-mix(in srgb, var(--fill) 70%, currentColor 12%);
+}
 }
 
 @media (max-width: 560px) {
