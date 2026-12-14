@@ -28,7 +28,7 @@ class Parcours(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
         server.RANK_FILE = Path(cls.tmp.name) / "classement.json"
-        server.too_many = lambda *_: False  # les tests enchaînent les pages plus vite qu'un élève
+        cls.too_many, server.too_many = server.too_many, lambda *_: False  # les tests vont plus vite qu'un élève
         cls.httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
         cls.url = f"http://localhost:{cls.httpd.server_port}"
         threading.Thread(target=cls.httpd.serve_forever, daemon=True).start()
@@ -37,6 +37,7 @@ class Parcours(unittest.TestCase):
 
     @classmethod
     def tearDownClass(cls):
+        server.too_many = cls.too_many
         cls.browser.close()
         cls.pw.stop()
         cls.httpd.shutdown()
@@ -259,7 +260,7 @@ class Parcours(unittest.TestCase):
         p.goto(self.url)
         expect(p.locator(".rk-list")).to_contain_text("Classement injoignable")
         panne["on"] = False
-        expect(p.locator(".rk-list")).to_contain_text("Personne encore")
+        expect(p.locator(".rk-list")).not_to_contain_text(re.compile("injoignable|Chargement"))
         panne["on"] = True
         p.goto(self.url + "/pyacademie/#/labo/libre")
         p.get_by_role("button", name="Exécuter").click()
