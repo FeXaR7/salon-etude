@@ -3,9 +3,9 @@
 ## 1. Objectif
 Le Salon d'étude est un site statique qui regroupe un hub, PyAcadémie, ExpAcadémie et MathAcadémie. Il est servi par `server.py` et doit respecter « le plus possible » le prompt qualité (sécurité, RGPD, accessibilité, performance, SEO, CI). « Terminé » veut dire : CI verte sur `main`, cases applicables cochées dans `CHECKLIST.md`, et aucun serveur local laissé ouvert.
 
-## 2. État actuel (dernière action : 2026-12-14 15:00 +01:00, commit `a24e13a`)
+## 2. État actuel (dernière action : 2026-12-14 15:06 +01:00, commit `9fd1325`)
 - **Fonctionne :**
-  - CI GitHub Actions verte sur `a24e13a` ; Lighthouse mesure aussi `mathacademie/` (lint ruff, `node --check`, pip-audit, 22 tests unittest + Playwright, Lighthouse avec accessibilité à 100) ;
+  - CI GitHub Actions verte sur `9fd1325` ; Lighthouse mesure aussi `mathacademie/` (lint ruff, `node --check`, pip-audit, 23 tests unittest + Playwright, Lighthouse avec accessibilité à 100) ;
   - `main` est synchronisé avec `origin/main` ;
   - aucun processus n'écoute sur les ports 8300 ni 8301.
 - **Partiel, assumé :**
@@ -27,7 +27,7 @@ Racine : le dossier cloné `salon-etude\` (chemins ci-dessous relatifs).
 | `site\commun\lecon.js`, `lecon.css` | Moteur partagé (`codeKeys`, `lessonNextBtn`, `KBD_HELP`). |
 | `site\commun\rang.js` | Classement partagé + bandeau « C'est à MC de gérer, mon bro. » si `/api/status` ne répond plus (vérif toutes les 5 s). Chargé par les 3 pages (`?v=3`). |
 | `site\commun\methodes.js` | Page « Méthodes d’étude » (`#/methodes`) des deux académies : 100 méthodes en 7 catégories, recherche, tirage au hasard, liens vers cartes/quiz/examens. Textes reformulés à partir d’un guide PDF de l’utilisateur. Chargée aussi par MathAcadémie. |
-| `site\commun\design.css` | Design System : tokens et composants communs. Chargé avant `salon.css` par l’accueil et la page de confidentialité ; pas encore par les académies. Exemples dans `design.html` (même dossier). |
+| `site\commun\design.css` | Design System : tokens et composants communs. Chargé avant la feuille propre à chaque page : accueil, confidentialité et les trois académies. Exemples dans `design.html` (même dossier). |
 | `tests\contraste.js` | Contrôle évalué dans une page : contraste AA et cibles de 44 px. Utilisé par `test_design_system`. |
 | `site\mathacademie\` | MathAcadémie (MAT1, mathématiques discrètes) : copie adaptée d’ExpAcadémie. `data.js` (5 chapitres, cartes, quiz, pièges, programme), `lecons.js` (schémas : table de vérité, Venn, coloration, Pascal, dominos), `examens.js` (générateurs aléatoires + examen blanc 7 questions /30, 3 h ; calcul exact BigInt, parseur logique, intervalles), `labo.js` (exercices générés + outils), `app.js` (textes MAT1, réponses à taper comparées par valeur). Stockage local : `mathacad-mat1`. |
 | `site\commun\polices.css`, `polices\*.woff2` | Polices hébergées localement (aucune requête vers Google). |
@@ -70,6 +70,7 @@ git diff 1d3c9a7~1 4f839a3 --stat
 - `efb77e1` : explication de « −7 mod 5 » terminée par le résultat ; si la réponse acceptée est seulement « a = n·q + r », `qCheck` ajoute un rappel de conclure par « … mod n = r ».
 - `0ee13fe` : refonte du design, phase 2 sur 4. `design.css` borne la clarté de l’accent (`--accent-fill` sous un texte blanc, `--accent-text` pour le texte) : à utiliser à la place de `--accent` pour ces deux usages.
 - `a24e13a` : accueil migré. `salon.css` ne contient plus ni tokens ni boutons ; l’accueil n’a plus `accentInk`, remplacé par `design.css`. Composant `.seg` (choix actif : `aria-pressed`). Corrigés : bloc « Lien public » visible sans lien, onglets du classement qui débordaient à 375 px, liste redessinée toutes les 3 s.
+- `9fd1325` : Quiz et éléments communs des académies migrés. `accentInk` supprimé des trois `app.js` (contraste borné par `design.css`). `--accent-text` pour un texte, `--accent-fill` pour un fond sous texte blanc. `showTitle()` place le focus sur le titre après une navigation ou une question. Corrigé : réponse « Calcul » / « Commande » noire sur noir en thème clair. Restent sous 44 px : `.pm` (accueil), `.sw` (réglages), suggestions de Prof IA.
 
 ## 5. Tentatives échouées (ne pas refaire)
 - **`import anthropic` au démarrage du serveur :** il prenait plus de 15 s et faisait planter le lancement chez un ami (« anthropic » manquant). L'import n'a lieu que si une clé est définie.
@@ -119,4 +120,4 @@ Attendu : aucune ligne `LISTENING`.
 1. **Décider du sort de `handoff.md` :** le commiter ou le laisser local. Terminé quand `git status -sb` ne montre plus de fichier en attente non voulu.
 2. **Traiter chaque nouvelle PR Dependabot** (`gh pr list`) : appliquer la montée de version sur `main`, puis fermer la PR. Terminé quand `gh pr list` est vide et la CI verte.
 3. **Facultatif, seulement si l'utilisateur le demande, retirer `'unsafe-inline'`** de `CSP` dans `server.py`. Il faut d'abord sortir les scripts et les `onclick` inline de `site\index.html` et des `app.js`. Terminé quand la CI est verte et qu'aucune violation CSP n'apparaît dans la console.
-4. **Refonte du design, phase 3 :** appliquer `design.css` page par page, avec validation de l’utilisateur et captures avant/après entre chaque page. Accueil fait (`a24e13a`). Ordre restant : Quiz, Cours, Flashcards, Labo et examens, autres pages. Garder le style actuel. Phase 4 ensuite : 375 / 768 / 1280 px et états vides, chargement, erreur.
+4. **Refonte du design, phase 3 :** appliquer `design.css` page par page, avec validation de l’utilisateur et captures avant/après entre chaque page. Accueil (`a24e13a`) et Quiz (`9fd1325`) faits. Ordre restant : Cours, Flashcards, Labo et examens, autres pages. Garder le style actuel. Phase 4 ensuite : 375 / 768 / 1280 px et états vides, chargement, erreur.
