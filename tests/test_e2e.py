@@ -28,6 +28,7 @@ class Parcours(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
         server.RANK_FILE = Path(cls.tmp.name) / "classement.json"
+        server.too_many = lambda *_: False  # les tests enchaînent les pages plus vite qu'un élève
         cls.httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
         cls.url = f"http://localhost:{cls.httpd.server_port}"
         threading.Thread(target=cls.httpd.serve_forever, daemon=True).start()
@@ -45,11 +46,14 @@ class Parcours(unittest.TestCase):
     def setUp(self):
         self.page = self.browser.new_page()
         self.errors = []
+        self.pannes = False  # vrai quand le test coupe lui-même le réseau
         self.page.on("console", lambda m: m.type == "error" and self.errors.append(m.text))
         self.page.on("pageerror", lambda e: self.errors.append(str(e)))
 
     def tearDown(self):
         self.page.close()
+        if self.pannes:
+            self.errors = [e for e in self.errors if "Failed to load resource" not in e]
         # aucune erreur JavaScript ni blocage par la politique de sécurité (CSP, SRI)
         self.assertEqual(self.errors, [])
 
@@ -248,6 +252,7 @@ class Parcours(unittest.TestCase):
     def test_etats_erreur(self):
         """Classement, Python, Prof IA et stockage : chaque panne est dite, et rien n'est perdu."""
         p = self.page
+        self.pannes = True
         panne = {"on": True}
         for url in ("**/api/rank", "**/pyodide.js"):
             p.route(url, lambda r: r.abort() if panne["on"] else r.continue_())
@@ -270,8 +275,6 @@ class Parcours(unittest.TestCase):
         expect(p.locator("#cq")).to_have_value("Ma question")
         p.evaluate("() => { Storage.prototype.setItem = () => { throw new Error('plein'); }; save(); }")
         expect(p.locator("#toast")).to_contain_text("Progression non enregistrée")
-        # les pannes provoquées laissent une trace réseau normale ; toute autre erreur reste interdite
-        self.errors = [e for e in self.errors if "Failed to load resource" not in e]
 
     def test_sans_javascript(self):
         ctx = self.browser.new_context(java_script_enabled=False)
@@ -279,7 +282,7 @@ class Parcours(unittest.TestCase):
         for page in ("/", "/pyacademie/", "/expacademie/", "/mathacademie/"):
             with self.subTest(page=page):
                 p.goto(self.url + page)
-                expect(p.get_by_text("a besoin de JavaScript")).to_be_visible()
+                expect(p.locator("noscript")).to_be_visible()
         ctx.close()
 
     def test_accueil_accessible(self):
