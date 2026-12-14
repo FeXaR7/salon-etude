@@ -194,6 +194,42 @@
   font-size: var(--fs-lg);
 }
 
+/* ---------- Segment : choix exclusif, bouton actif marqué par aria-pressed ---------- */
+.seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--r-md);
+  background: var(--fill);
+}
+
+.seg button {
+  flex: 1 1 auto;
+  min-height: var(--tap);
+  min-width: var(--tap);
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.seg button[aria-pressed="true"] {
+  background: var(--accent-fill);
+  color: var(--on-accent);
+}
+
+@media (max-width: 600px) {
+  .seg button {
+    padding: 6px 4px;
+    font-size: var(--fs-xs);
+  }
+}
+
 /* ---------- Input, Dropdown (select) ---------- */
 .field {
   display: grid;

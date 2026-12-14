@@ -71,6 +71,22 @@ class Parcours(unittest.TestCase):
         p.keyboard.press("Escape")
         expect(p.locator("#modal")).to_be_hidden()
 
+    def test_accueil_accessible(self):
+        """Accueil : contraste, cibles de 44 px, rien ne déborde, pas de bloc de partage sans lien."""
+        p = self.page
+        p.emulate_media(reduced_motion="reduce")
+        p.goto(self.url)
+        check = (Path(__file__).parent / "contraste.js").read_text(encoding="utf-8")
+        for theme in ("light", "dark"):
+            p.evaluate("t => (document.documentElement.dataset.theme = t)", theme)
+            for largeur in (375, 768, 1280):
+                p.set_viewport_size({"width": largeur, "height": 800})
+                with self.subTest(theme=theme, largeur=largeur):
+                    self.assertEqual(p.evaluate(check), [])
+                    deborde = "[...document.querySelectorAll('main *')].some(e => e.getBoundingClientRect().right > innerWidth)"
+                    self.assertFalse(p.evaluate(deborde))
+        expect(p.locator("#share")).to_be_hidden()
+
     def test_accueil_et_mentions(self):
         p = self.page
         p.goto(self.url)

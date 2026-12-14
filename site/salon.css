@@ -1,45 +1,4 @@
-/* Salon d'étude — styles communs à la page d'accueil et aux pages d'attente des académies. */
-:root {
-  --accent: #0a84ff;
-  --accent2: color-mix(in oklab, var(--accent) 55%, #bf5af2);
-  --bg: #f2f2f7;
-  --text: #1c1c1e;
-  --muted: #5e5e63;
-  --line: rgba(60, 60, 67, 0.13);
-  --fill: rgba(118, 118, 128, 0.12);
-  --glass: rgba(255, 255, 255, 0.62);
-  --glass-edge: rgba(255, 255, 255, 0.75);
-  --shadow: 0 1px 1px rgba(0, 0, 0, 0.03), 0 14px 40px rgba(0, 0, 0, 0.08);
-  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI Variable Text",
-    "Segoe UI", Roboto, sans-serif;
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #000;
-    --text: #f5f5f7;
-    --muted: #98989f;
-    --line: rgba(84, 84, 88, 0.42);
-    --fill: rgba(118, 118, 128, 0.24);
-    --glass: rgba(28, 28, 32, 0.58);
-    --glass-edge: rgba(255, 255, 255, 0.09);
-    --shadow: 0 1px 1px rgba(0, 0, 0, 0.3), 0 14px 40px rgba(0, 0, 0, 0.4);
-    color-scheme: dark;
-  }
-}
-
-:root[data-theme="dark"] {
-  --bg: #000;
-  --text: #f5f5f7;
-  --muted: #98989f;
-  --line: rgba(84, 84, 88, 0.42);
-  --fill: rgba(118, 118, 128, 0.24);
-  --glass: rgba(28, 28, 32, 0.58);
-  --glass-edge: rgba(255, 255, 255, 0.09);
-  --shadow: 0 1px 1px rgba(0, 0, 0, 0.3), 0 14px 40px rgba(0, 0, 0, 0.4);
-  color-scheme: dark;
-}
+/* Accueil et page de confidentialité. Tokens et composants : commun/design.css, chargé avant. */
 
 * {
   box-sizing: border-box;
@@ -86,12 +45,12 @@ body::before {
 }
 
 a {
-  color: var(--accent);
+  color: var(--accent-text);
   text-decoration: none;
 }
 
 main {
-  max-width: 980px;
+  max-width: 1120px;
   margin: 0 auto;
   padding: max(28px, env(safe-area-inset-top)) 24px 60px;
 }
@@ -101,14 +60,14 @@ main {
   backdrop-filter: blur(26px) saturate(170%);
   -webkit-backdrop-filter: blur(26px) saturate(170%);
   border: 1px solid var(--glass-edge);
-  border-radius: 28px;
+  border-radius: var(--r);
   box-shadow: var(--shadow);
 }
 
 .eyebrow {
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  font-size: 0.74rem;
+  font-size: var(--fs-xs);
   font-weight: 700;
   color: var(--muted);
   margin: 0;
@@ -118,57 +77,12 @@ main {
   color: var(--muted);
 }
 
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  font: inherit;
-  font-weight: 600;
-  border: 0;
-  cursor: pointer;
-  background: var(--accent);
-  color: #fff;
-  padding: 11px 22px;
-  border-radius: 999px;
-  min-height: 44px;
-  transition:
-    transform 0.12s,
-    filter 0.15s,
-    box-shadow 0.2s;
-}
-
-.btn:hover {
-  filter: brightness(1.07);
-  box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 32%, transparent);
-}
-
-.btn:active {
-  transform: scale(0.96);
-}
-
-.btn.ghost {
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
-  color: var(--accent);
-}
-
-.chip {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 11px;
-  border-radius: 999px;
-  font-size: 0.78rem;
-  font-weight: 600;
-  background: var(--fill);
-  color: var(--muted);
-}
-
 .app-icon {
   display: grid;
   place-items: center;
   width: 76px;
   height: 76px;
-  border-radius: 20px;
+  border-radius: var(--r);
   color: #fff;
   font-weight: 900;
   font-size: 1.6rem;
@@ -263,8 +177,14 @@ main {
 
 .acads {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 18px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--sp-4);
+}
+
+@media (max-width: 1000px) {
+  .acads {
+    grid-template-columns: 1fr;
+  }
 }
 
 .acad {
@@ -306,6 +226,7 @@ a.acad:hover .app-icon {
 }
 
 .stats {
+  margin-top: auto;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
@@ -313,56 +234,25 @@ a.acad:hover .app-icon {
 
 .stats div {
   background: var(--fill);
-  border-radius: 16px;
+  border-radius: var(--r-lg);
   padding: 10px;
   text-align: center;
 }
 
 .stats b {
   display: block;
-  font-size: 1.35rem;
+  font-size: var(--fs-xl);
   font-weight: 800;
   letter-spacing: -0.02em;
 }
 
 .stats small {
   color: var(--muted);
-  font-size: 0.74rem;
+  font-size: var(--fs-xs);
 }
 
-.acad .go,
-.acad .chip {
+.acad .go {
   align-self: flex-start;
-}
-
-.acad.soon {
-  opacity: 0.9;
-}
-
-.acad.soon .app-icon {
-  filter: saturate(0.75);
-}
-
-.soon-bar {
-  height: 7px;
-  border-radius: 99px;
-  background: var(--fill);
-  overflow: hidden;
-}
-
-.soon-bar span {
-  display: block;
-  height: 100%;
-  width: 35%;
-  border-radius: 99px;
-  background: linear-gradient(90deg, #ff375f, #bf5af2);
-  animation: load 2.4s ease-in-out infinite alternate;
-}
-
-@keyframes load {
-  to {
-    width: 60%;
-  }
 }
 
 .foot {
@@ -380,36 +270,6 @@ a.acad:hover .app-icon {
   min-width: 220px;
 }
 
-/* page d'attente d'une académie */
-.wait {
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  padding: 24px;
-}
-
-.wait .glass {
-  max-width: 520px;
-  width: 100%;
-  padding: 34px 28px;
-  text-align: center;
-}
-
-.wait .app-icon {
-  margin: 0 auto 16px;
-  width: 96px;
-  height: 96px;
-  font-size: 2rem;
-  border-radius: 26px;
-  animation: float 5s ease-in-out infinite;
-}
-
-.wait h1 {
-  font-size: 2rem;
-  margin: 8px 0;
-  letter-spacing: -0.03em;
-}
-
 @media (max-width: 600px) {
   main {
     padding-left: 16px;
@@ -420,8 +280,13 @@ a.acad:hover .app-icon {
     text-align: left;
   }
 
-  .acad {
-    padding: 20px;
+  .acad,
+  .rank {
+    padding: 20px 16px;
+  }
+  .rk-tabs,
+  #pseudo {
+    width: 100%;
   }
 }
 
@@ -460,7 +325,7 @@ a.acad:hover .app-icon {
 
 .rk-head h2 {
   margin: 0;
-  font-size: 1.4rem;
+  font-size: var(--fs-xl);
   letter-spacing: -0.02em;
 }
 
@@ -482,45 +347,13 @@ a.acad:hover .app-icon {
   margin: 14px 0 6px;
 }
 
-.rk-tabs {
-  display: inline-flex;
-  gap: 4px;
-  padding: 3px;
-  border-radius: 12px;
-  background: var(--fill);
-}
-
-.rk-tabs button {
-  font: inherit;
-  font-weight: 600;
-  font-size: 0.88rem;
-  border: 0;
-  padding: 7px 14px;
-  border-radius: 9px;
-  background: none;
-  color: var(--text);
-  cursor: pointer;
-}
-
-.rk-tabs button.on {
-  background: var(--accent);
-  color: #fff;
-}
-
 #pseudo {
-  font: inherit;
-  padding: 8px 12px;
-  border-radius: 11px;
-  border: 1px solid var(--line, rgba(127, 127, 127, 0.3));
-  background: var(--fill);
-  color: var(--text);
-  min-width: 0;
-  width: 180px;
+  width: 200px;
 }
 
 .rk-hint {
   margin: 4px 0;
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
 }
 
 .rk-list {
@@ -543,8 +376,8 @@ a.acad:hover .app-icon {
 }
 
 .rk-list li.me {
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
-  border-radius: 12px;
+  background: var(--tint);
+  border-radius: var(--r-md);
 }
 
 .rk-pos {
@@ -590,7 +423,7 @@ a.acad:hover .app-icon {
 }
 
 a.acad[href^="expacademie"] .go {
-  background: #5e5ce6;
+  background: #5654d8;
 }
 
 a.acad[href^="mathacademie"] .go {
@@ -646,16 +479,13 @@ a.acad[href^="mathacademie"] .go {
 .site-foot {
   padding: 24px 12px;
   text-align: center;
-  font-size: 0.85rem;
-  opacity: 0.75;
+  font-size: var(--fs-sm);
+  color: var(--muted);
 }
 
 .site-foot a {
+  display: inline-block;
+  padding: 12px 4px;
   color: inherit;
-}
-
-/* focus visible au clavier (accessibilité) */
-:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 3px;
+  text-decoration: underline;
 }

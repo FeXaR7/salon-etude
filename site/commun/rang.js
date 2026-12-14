@@ -66,7 +66,8 @@
   const box = document.getElementById('rank');
   if (!box) return;
   let tab = get('salon-rank-tab') || 'py',
-    list = [];
+    list = [],
+    shown;
   const name = box.querySelector('#pseudo');
   name.value = get('salon-pseudo') || '';
   name.onchange = () => {
@@ -84,12 +85,12 @@
     if (Array.isArray(l)) list = l;
     box
       .querySelectorAll('.rk-tabs button')
-      .forEach(b => b.classList.toggle('on', b.dataset.t === tab));
+      .forEach(b => b.setAttribute('aria-pressed', b.dataset.t === tab));
     const me = get('salon-pseudo'),
       rows = list.filter(u => u[tab] > 0).sort((a, b) => b[tab] - a[tab]);
     const medal = i => ['🥇', '🥈', '🥉'][i] || i + 1;
     box.querySelector('.rk-online').textContent = `${list.filter(u => u.on).length} en ligne`;
-    box.querySelector('.rk-list').innerHTML = rows.length
+    const html = rows.length
       ? rows
           .map(
             (u, i) => `<li class="${u.name === me ? 'me' : ''}">
@@ -98,6 +99,8 @@
           )
           .join('')
       : '<li class="muted">Personne encore : gagne de l’XP pour entrer au classement !</li>';
+    // ne redessine que si ça change : sinon l'animation d'entrée rejoue toutes les 3 s
+    if (html !== shown) box.querySelector('.rk-list').innerHTML = shown = html;
     box.querySelector('.rk-hint').hidden = !!me;
   }
   const poll = () =>
