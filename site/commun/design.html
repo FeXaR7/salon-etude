@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Design System · Salon d’étude</title>
+    <link rel="icon" href="../icon.svg?v=1" type="image/svg+xml" />
+    <link rel="stylesheet" href="polices.css?v=1" />
+    <link rel="stylesheet" href="design.css?v=1" />
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--bg); color: var(--text); font: 1rem/1.55 var(--font); }
+      main { max-width: 820px; margin: 0 auto; padding: 24px 16px 64px; }
+      h1 { font-size: var(--fs-2xl); line-height: 1.12; }
+      section h2 { margin: 0 0 12px; font-size: var(--fs-xl); }
+      .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 12px 0; }
+      .row > i { width: 56px; height: 56px; background: var(--accent-fill); }
+      .cols { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Design System</h1>
+      <p>Composants du Salon d’étude, avec leurs états. Change le thème et la couleur pour les vérifier.</p>
+      <div class="row">
+        <button class="btn ghost" id="theme">Changer de thème</button>
+        <label class="field">Couleur d’accent
+          <select class="input" id="accent">
+            <option value="#0a84ff">Bleu</option>
+            <option value="#5e5ce6">Indigo</option>
+            <option value="#bf5af2">Violet</option>
+            <option value="#ff375f">Rose</option>
+            <option value="#ff453a">Rouge</option>
+            <option value="#ff9f0a">Orange</option>
+            <option value="#30d158">Vert</option>
+            <option value="#40c8e0">Turquoise</option>
+            <option value="#3776ab">Python</option>
+          </select>
+        </label>
+      </div>
+
+      <section class="card">
+        <h2>Textes et rayons</h2>
+        <p style="font-size: var(--fs-xl)">Très grand · 1,35</p>
+        <p style="font-size: var(--fs-lg)">Grand · 1,1</p>
+        <p>Normal · 1</p>
+        <p style="font-size: var(--fs-sm)">Petit · 0,88</p>
+        <p style="font-size: var(--fs-xs); color: var(--muted)">Très petit, discret · 0,78</p>
+        <div class="row">
+          <i style="border-radius: var(--r-sm)"></i>
+          <i style="border-radius: var(--r-md)"></i>
+          <i style="border-radius: var(--r-lg)"></i>
+          <i style="border-radius: var(--r)"></i>
+          <i style="border-radius: var(--r-full)"></i>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Boutons</h2>
+        <div class="row">
+          <button class="btn">Principal</button>
+          <button class="btn ghost">Secondaire</button>
+          <button class="btn good">Réussi</button>
+          <button class="btn bad">Supprimer</button>
+          <button class="btn sm">Petit</button>
+          <button class="btn big">Grand</button>
+          <button class="btn" disabled>Désactivé</button>
+          <button class="btn" aria-busy="true" disabled>Chargement…</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Champs</h2>
+        <div class="cols">
+          <label class="field">Pseudo <input class="input" placeholder="Ton pseudo" /></label>
+          <label class="field">Chapitre
+            <select class="input"><option>Tous les chapitres</option><option>Logique</option></select>
+          </label>
+          <label class="field">Réponse
+            <input class="input" value="douze" aria-invalid="true" aria-describedby="err" />
+            <small class="error" id="err">Écris un nombre, par exemple 12.</small>
+          </label>
+          <label class="field">Désactivé <input class="input" value="Indisponible" disabled /></label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Étiquettes</h2>
+        <div class="row">
+          <span class="chip">Neutre</span><span class="chip accent">QCM</span>
+          <span class="chip good">Réussi</span><span class="chip warn">QRM</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Fenêtre et menu</h2>
+        <div class="row">
+          <button class="btn ghost" id="open">Ouvrir la fenêtre</button>
+          <button class="btn ghost" popovertarget="menu">Ouvrir le menu</button>
+        </div>
+        <dialog class="modal" id="modal" aria-labelledby="modal-t">
+          <form method="dialog">
+            <h2 id="modal-t">Quitter l’examen ?</h2>
+            <p>Tes réponses sont enregistrées, mais le chrono continue.</p>
+            <div class="actions">
+              <button class="btn ghost" autofocus>Rester</button>
+              <button class="btn bad" value="oui">Quitter</button>
+            </div>
+          </form>
+        </dialog>
+        <div class="menu" id="menu" popover>
+          <a href="#labo" aria-current="page">🧪 Labo</a>
+          <a href="#examens">📝 Examens blancs</a>
+          <button>⚙️ Réglages</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Retours et états</h2>
+        <div class="fb ok" role="status"><b>✓ Correct.</b> Le reste est 3.</div>
+        <div class="fb ko" role="status"><b>✗ Incorrect.</b> On attendait 3.</div>
+        <p class="empty">Aucun résultat. Essaie un autre mot.</p>
+        <div role="status" aria-label="Chargement"><div class="skeleton"></div></div>
+      </section>
+    </main>
+    <script>
+      const root = document.documentElement;
+      root.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      const [theme, accent, modal] = ['theme', 'accent', 'modal'].map(id => document.getElementById(id));
+      theme.onclick = () => (root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark');
+      accent.onchange = () => root.style.setProperty('--accent', accent.value);
+      document.getElementById('open').onclick = () => modal.showModal();
+    </script>
+  </body>
+</html>

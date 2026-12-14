@@ -53,6 +53,24 @@ class Parcours(unittest.TestCase):
         # aucune erreur JavaScript ni blocage par la politique de sécurité (CSP, SRI)
         self.assertEqual(self.errors, [])
 
+    def test_design_system(self):
+        """Contraste AA et cibles de 44 px, dans les deux thèmes et avec chaque couleur d'accent."""
+        p = self.page
+        p.emulate_media(reduced_motion="reduce")
+        p.goto(self.url + "/commun/design.html")
+        check = (Path(__file__).parent / "contraste.js").read_text(encoding="utf-8")
+        couleurs = p.locator("#accent option").evaluate_all("o => o.map(x => x.value)")
+        for theme in ("light", "dark"):
+            p.evaluate("t => (document.documentElement.dataset.theme = t)", theme)
+            for c in couleurs:
+                p.select_option("#accent", c)
+                with self.subTest(theme=theme, accent=c):
+                    self.assertEqual(p.evaluate(check), [])
+        p.click("#open")
+        self.assertEqual(p.evaluate(check), [])
+        p.keyboard.press("Escape")
+        expect(p.locator("#modal")).to_be_hidden()
+
     def test_accueil_et_mentions(self):
         p = self.page
         p.goto(self.url)

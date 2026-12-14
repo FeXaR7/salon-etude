@@ -1,0 +1,398 @@
+/* Design System du Salon d'étude : tokens et composants communs aux quatre espaces.
+   Exemples et états : commun/design.html. Contrastes vérifiés par tests/contraste.js. */
+
+/* ---------- tokens ---------- */
+:root {
+  --accent: #0a84ff;
+  --accent2: color-mix(in oklab, var(--accent) 55%, #bf5af2);
+  --tint: color-mix(in srgb, var(--accent) 14%, transparent);
+  /* --accent-fill : fond sous un texte blanc. --accent-text : texte ou icône. */
+  --accent-fill: #0066cc;
+  --accent-text: #005bb8;
+  --on-accent: #fff;
+
+  --bg: #f2f2f7;
+  --text: #1c1c1e;
+  --muted: #5e5e63;
+  --line: rgba(60, 60, 67, 0.13);
+  --edge: #85858b;
+  --fill: rgba(118, 118, 128, 0.12);
+  --glass: rgba(255, 255, 255, 0.62);
+  --glass-strong: rgba(255, 255, 255, 0.78);
+  --glass-edge: rgba(255, 255, 255, 0.75);
+  --solid: #fff;
+
+  --good: #1c6e30;
+  --good-bg: rgba(52, 199, 89, 0.14);
+  --good-fill: #1f7a35;
+  --bad: #c40013;
+  --bad-bg: rgba(255, 59, 48, 0.12);
+  --bad-fill: #c40013;
+  --warn: #a32a00;
+  --warn-bg: rgba(255, 149, 0, 0.14);
+
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI Variable Text",
+    "Segoe UI", Roboto, sans-serif;
+  --mono: "SF Mono", "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --fs-xs: 0.78rem;
+  --fs-sm: 0.88rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.1rem;
+  --fs-xl: 1.35rem;
+  --fs-2xl: clamp(1.9rem, 5vw, 2.5rem);
+
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r: 22px;
+  --r-full: 999px;
+
+  --shadow: 0 1px 1px rgba(0, 0, 0, 0.03), 0 10px 30px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 16px 50px rgba(0, 0, 0, 0.3);
+  --tap: 44px;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --accent-text: #5eb0ff;
+    --bg: #000;
+    --text: #f5f5f7;
+    --muted: #98989f;
+    --line: rgba(84, 84, 88, 0.42);
+    --edge: #77777d;
+    --fill: rgba(118, 118, 128, 0.24);
+    --glass: rgba(28, 28, 32, 0.58);
+    --glass-strong: rgba(36, 36, 40, 0.76);
+    --glass-edge: rgba(255, 255, 255, 0.09);
+    --solid: #1c1c1e;
+    --good: #30d158;
+    --good-bg: rgba(48, 209, 88, 0.16);
+    --bad: #ff6961;
+    --bad-bg: rgba(255, 69, 58, 0.16);
+    --warn: #ff9f0a;
+    --warn-bg: rgba(255, 159, 10, 0.15);
+    --shadow: 0 1px 1px rgba(0, 0, 0, 0.3), 0 10px 30px rgba(0, 0, 0, 0.35);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --accent-text: #5eb0ff;
+  --bg: #000;
+  --text: #f5f5f7;
+  --muted: #98989f;
+  --line: rgba(84, 84, 88, 0.42);
+  --edge: #77777d;
+  --fill: rgba(118, 118, 128, 0.24);
+  --glass: rgba(28, 28, 32, 0.58);
+  --glass-strong: rgba(36, 36, 40, 0.76);
+  --glass-edge: rgba(255, 255, 255, 0.09);
+  --solid: #1c1c1e;
+  --good: #30d158;
+  --good-bg: rgba(48, 209, 88, 0.16);
+  --bad: #ff6961;
+  --bad-bg: rgba(255, 69, 58, 0.16);
+  --warn: #ff9f0a;
+  --warn-bg: rgba(255, 159, 10, 0.15);
+  --shadow: 0 1px 1px rgba(0, 0, 0, 0.3), 0 10px 30px rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+}
+
+/* L'accent se choisit dans les Réglages : on borne sa clarté pour rester lisible avec toute couleur.
+   Sans cette syntaxe (navigateurs d'avant 2024), les bleus fixes ci-dessus servent de repli. */
+@supports (color: oklch(from red l c h)) {
+  :root {
+    --accent-fill: oklch(from var(--accent) min(l, 0.53) c h);
+    --accent-text: oklch(from var(--accent) min(l, 0.47) c h);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --accent-text: oklch(from var(--accent) max(l, 0.74) c h);
+    }
+  }
+  :root[data-theme="dark"] {
+    --accent-text: oklch(from var(--accent) max(l, 0.74) c h);
+  }
+}
+
+/* ---------- base ---------- */
+:focus-visible {
+  outline: 3px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* ---------- Button ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-height: var(--tap);
+  min-width: var(--tap);
+  padding: 10px 20px;
+  border: 0;
+  border-radius: var(--r-full);
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  font: inherit;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 0.12s,
+    box-shadow 0.2s;
+}
+
+.btn:hover {
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 32%, transparent);
+}
+
+.btn:active {
+  transform: scale(0.96);
+}
+
+.btn:disabled,
+.btn[aria-busy="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.btn.ghost {
+  background: var(--tint);
+  color: var(--accent-text);
+}
+
+.btn.good {
+  background: var(--good-fill);
+}
+
+.btn.bad {
+  background: var(--bad-fill);
+}
+
+.btn.sm {
+  padding: 8px 14px;
+  font-size: var(--fs-sm);
+}
+
+.btn.big {
+  padding: 14px 30px;
+  font-size: var(--fs-lg);
+}
+
+/* ---------- Input, Dropdown (select) ---------- */
+.field {
+  display: grid;
+  align-content: start;
+  gap: var(--sp-1);
+  font-weight: 600;
+}
+
+.field small {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.input {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 10px 12px;
+  border: 1px solid var(--edge);
+  border-radius: var(--r-md);
+  background: var(--solid);
+  color: var(--text);
+  font: inherit;
+  font-weight: 400;
+}
+
+.input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.input:focus {
+  border-color: var(--accent-text);
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--bad);
+}
+
+.field .error {
+  color: var(--bad);
+}
+
+.input:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ---------- Card, Chip ---------- */
+.card {
+  margin: 14px 0;
+  padding: 18px 20px;
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--r);
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  backdrop-filter: blur(24px) saturate(170%);
+  box-shadow: var(--shadow);
+}
+
+a.card {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: 4px 11px;
+  border-radius: var(--r-full);
+  background: var(--fill);
+  color: var(--text);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+
+.chip.accent {
+  background: var(--tint);
+  color: var(--accent-text);
+}
+
+.chip.good {
+  background: var(--good-bg);
+  color: var(--good);
+}
+
+.chip.warn {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+/* ---------- Modal : <dialog class="modal">, ouvert par showModal() ---------- */
+.modal {
+  width: min(440px, calc(100vw - 32px));
+  padding: var(--sp-5);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--r);
+  background: var(--solid);
+  color: var(--text);
+  box-shadow: var(--shadow-lg);
+}
+
+.modal::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.modal h2 {
+  margin: 0 0 var(--sp-2);
+  font-size: var(--fs-xl);
+}
+
+.modal .actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+  margin-top: var(--sp-5);
+}
+
+/* ---------- Menu déroulant : <div class="menu" popover>, Échap et clic dehors gérés par le navigateur ---------- */
+.menu {
+  width: min(360px, calc(100vw - 32px));
+  padding: var(--sp-3);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--r);
+  background: var(--solid);
+  color: var(--text);
+  box-shadow: var(--shadow-lg);
+}
+
+.menu > a,
+.menu > button {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  width: 100%;
+  min-height: var(--tap);
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.menu > :is(a, button):hover,
+.menu > [aria-current="page"] {
+  background: var(--fill);
+}
+
+/* ---------- états : retour, vide, chargement ---------- */
+.fb {
+  margin: var(--sp-2) 0;
+  padding: 12px 16px;
+  border-radius: var(--r-lg);
+}
+
+.fb.ok {
+  background: var(--good-bg);
+}
+
+.fb.ko {
+  background: var(--bad-bg);
+}
+
+.fb.ok > b:first-child {
+  color: var(--good);
+}
+
+.fb.ko > b:first-child {
+  color: var(--bad);
+}
+
+.empty {
+  padding: var(--sp-6) var(--sp-4);
+  color: var(--muted);
+  text-align: center;
+}
+
+.skeleton {
+  min-height: 1em;
+  border-radius: var(--r-sm);
+  background: var(--fill);
+  animation: skeleton 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes skeleton {
+  to {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .skeleton {
+    animation: none;
+    transition: none;
+  }
+}
