@@ -1316,3 +1316,181 @@ function drawCal() {
     <div class="cal-s"><div><b>${streak()}</b><small>série actuelle</small></div><div><b>${bestStreak()}</b><small>meilleure série</small></div><div><b>${inMonth}</b><small>jour${inMonth > 1 ? 's' : ''} ce mois</small></div></div>
     <p class="u-m8-0 muted small center">Une flamme s’allume chaque jour où tu gagnes de l’XP.</p>`;
 }
+
+// ---------- fonctions communes réglées par ACAD ----------
+
+const save = () => {
+  try {
+    localStorage.setItem(ACAD.key, JSON.stringify(S));
+    save.ko = false;
+  } catch {
+    if (!save.ko) toast('⚠️ Progression non enregistrée : ton navigateur bloque ou a rempli le stockage');
+    save.ko = true;
+  }
+};
+
+const methodes = () => methodesView({ cartes: '#/cartes', quiz: '#/quiz', examen: '#/' + ACAD.examRoute, erreurs: '#/quiz/erreurs', labo: '#/labo' });
+
+function render() {
+  const [r, arg] = location.hash.replace(/^#\/?/, '').split('/');
+  const name = VIEWS[r] ? r : 'home';
+  CODES.length = 0;
+  const v = $('#view');
+  v.innerHTML =
+    VIEWS[name](arg ? decodeURIComponent(arg) : undefined) +
+    '<footer class="site-foot"><a href="../confidentialite.html">Confidentialité</a> · Aucun cookie, ta progression reste dans ton navigateur</footer>';
+  [...v.children].forEach((c, i) => c.style.setProperty('--i', Math.min(i, 10)));
+  v.classList.remove('enter');
+  void v.offsetWidth;
+  v.classList.add('enter');
+  document
+    .querySelectorAll('nav [data-r]')
+    .forEach(a => {
+      a.classList.toggle('on', a.dataset.r === name);
+      a.setAttribute('aria-current', a.dataset.r === name ? 'page' : 'false');
+    });
+  $('.more').classList.toggle(
+    'on',
+    ACAD.wide.includes(name),
+  );
+  document.body.dataset.route = name;
+  if (name !== 'examen') ED = ED === 'exam' ? null : ED;
+  toggleMore(false);
+  window.scrollTo(0, 0);
+  VIEWS[name].after?.(arg);
+  checkBadges();
+}
+
+function nextStep() {
+  const due = dueCount();
+  if (due)
+    return {
+      t: `Révise tes ${due} carte${due > 1 ? 's' : ''} du jour`,
+      d: 'La répétition espacée fixe les notions dans ta mémoire à long terme.',
+      h: '#/cartes',
+      b: 'Réviser',
+    };
+  if (S.errs.length)
+    return {
+      t: 'Retravaille tes erreurs de quiz',
+      d: `${S.errs.length} question${S.errs.length > 1 ? 's' : ''} ratée${S.errs.length > 1 ? 's' : ''} t’attend${S.errs.length > 1 ? 'ent' : ''}. Une erreur comprise, c’est une notion gagnée.`,
+      h: '#/quiz/erreurs',
+      b: 'Corriger',
+    };
+  const fr = fragIds().length,
+    fo = fragOk();
+  if (fo < fr)
+    return {
+      t: ACAD.fragile[0],
+      d: `${fo}/${fr} questions réussies sur ${ACAD.fragile[1]}`,
+      h: '#/quiz/fragiles',
+      b: 'S’entraîner',
+    };
+  const m = MODULES.find(x => !S.read[x.id]);
+  if (m)
+    return {
+      t: `Leçon : ${m.icon} ${m.title}`,
+      d: 'Lis, prédis les sorties des exemples, puis teste-toi avec le rappel actif.',
+      h: `#/cours/${m.id}`,
+      b: 'Commencer',
+    };
+  const weak = [...MODULES].sort((a, b) => mastery(a.id) - mastery(b.id))[0];
+  return {
+    t: `Renforce : ${weak.title}`,
+    d: `C’est ton chapitre le plus fragile (${mastery(weak.id)} %).`,
+    h: `#/quiz/${weak.id}`,
+    b: 'Quiz',
+  };
+}
+
+function planCard() {
+  if (!S.examDate)
+    return `<div class="card plan"><div><p class="eyebrow muted">📅 Planning</p><h2 class="h3">Quand a lieu ton examen ?</h2><p class="muted small">Indique la date : le site te propose un plan de révision jusqu’au jour J.</p></div><input type="date" aria-label="Date de l’examen" onchange="S.examDate=this.value;save();render()"></div>`;
+  const j = Math.round((new Date(S.examDate + 'T00:00') - new Date(today() + 'T00:00')) / 864e5);
+  if (j < 0) return '';
+  const left = MODULES.filter(m => !S.read[m.id]).length,
+    perDay = Math.ceil(left / Math.max(1, j - 3));
+  const items = [];
+  if (dueCount())
+    items.push(`🃏 Réviser tes ${dueCount()} carte${dueCount() > 1 ? 's' : ''} du jour`);
+  if (left && j > 0)
+    items.push(
+      `📚 ${perDay} leçon${perDay > 1 ? 's' : ''} aujourd’hui (${left} restante${left > 1 ? 's' : ''}, à finir 3 jours avant)`,
+    );
+  if (S.errs.length)
+    items.push(`🐞 Retravailler ${S.errs.length} erreur${S.errs.length > 1 ? 's' : ''} de quiz`);
+  items.push(
+    j <= 7
+      ? `📝 ${ACAD.examen} en conditions réelles`
+      : `📝 ${ACAD.examen} cette semaine`,
+  );
+  if (j <= 1) items.push('😴 Révision légère et une vraie nuit de sommeil');
+  return `<div class="card plan"><div class="countdown"><b>${j === 0 ? 'Jour J' : 'J-' + j}</b><small>${new Date(S.examDate + 'T00:00').toLocaleDateString('fr-BE', { day: 'numeric', month: 'long' })}</small></div>
+    <div><p class="eyebrow muted">📅 Plan d’aujourd’hui</p><ul class="plan-list">${items.map(i => `<li>${i}</li>`).join('')}</ul></div></div>`;
+}
+
+function cours(id) {
+  const m = modOf(id);
+  if (!m)
+    return `<h1>📚 Cours</h1><p class="muted">${ACAD.coursIntro.replace('{n}', MODULES.length)}</p>
+    <div class="grid">${MODULES.map(
+      (
+        x,
+        i,
+      ) => `<a class="card mod" href="#/cours/${x.id}"><div class="mod-top"><span class="mod-ico">${x.icon}</span><span class="chip">${x.ch}</span></div>
+      <h2 class="h3">${i + 1}. ${x.title}</h2><p class="muted small">${x.desc}</p><small class="muted">${x.td}</small><span class="bar"><span style="width:${mastery(x.id)}%"></span></span>
+      ${masteryLine(x.id)}</a>`,
+    ).join('')}</div>`;
+  lessonCheck(m.id);
+  return lessonHTML(m);
+}
+
+function drawTimer() {
+  const t = fmt(T.left),
+    idle = !T.run && T.mode === 'work' && T.left === dur('work');
+  document.querySelectorAll('.mini-timer').forEach(e => {
+    e.hidden = idle;
+    e.textContent = `${T.mode === 'work' ? '🍅' : '☕'} ${t}`;
+    e.classList.toggle('paused', !T.run);
+  });
+  document.title = T.run ? `${t} · ${ACAD.name}` : ACAD.name;
+  $('#pomo')?.classList.toggle('running', T.run);
+  const p = $('#ptime');
+  if (!p) return;
+  p.textContent = t;
+  $('#pmode').textContent = PL[T.mode];
+  $('#pbtn').textContent = T.run
+    ? '⏸ Pause'
+    : T.left < dur(T.mode)
+      ? '▶ Reprendre'
+      : '▶ Démarrer';
+  const C = 2 * Math.PI * 108,
+    r = $('#rfg');
+  r.style.strokeDasharray = C;
+  r.style.strokeDashoffset = C * (1 - T.left / dur(T.mode));
+  r.dataset.mode = T.mode;
+}
+
+function exportData() {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(
+    new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' }),
+  );
+  a.download = `${ACAD.slug}-progression-${today()}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function resetData() {
+  if (
+    !confirm(
+      'Effacer toute ta progression sur cet appareil ? C’est irréversible (pense à l’exporter avant).',
+    )
+  )
+    return;
+  try {
+    localStorage.removeItem(ACAD.key);
+  } catch {}
+  location.hash = '';
+  location.reload();
+}

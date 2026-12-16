@@ -1,16 +1,17 @@
 'use strict';
 /* PyAcadémie — application (vanilla JS, aucune compilation). Contenu dans data.js. */
 
-
-
-
-
-
-
-
-
-
-
+// ---------- ce qui distingue cette académie (lu par ../commun/academie.js) ----------
+const ACAD = {
+  key: 'pyacad-dev1', // clé de sauvegarde dans le navigateur : ne pas changer
+  name: 'PyAcadémie',
+  slug: 'pyacademie',
+  examRoute: 'examen',
+  wide: ['dev1', 'labo', 'examen', 'erreurs', 'prof', 'reglages', 'methodes'], // vues rangées dans le menu « Plus »
+  fragile: ['Travaille tes points fragiles', 'les notions les plus souvent ratées (print/return, range, slicing, exceptions…).'],
+  examen: 'Un examen blanc pratique',
+  coursIntro: 'Le cours DEV1 découpé en {n} leçons, dans l’ordre des chapitres et des TD. <a href="#/dev1">Voir la carte du cours →</a>', // {n} = nombre de leçons
+};
 
 // ---------- état (sauvegardé dans le navigateur) ----------
 const DEF = {
@@ -35,35 +36,9 @@ const DEF = {
 };
 let S = structuredClone(DEF);
 try {
-  Object.assign(S, JSON.parse(localStorage.getItem('pyacad-dev1')) || {});
+  Object.assign(S, JSON.parse(localStorage.getItem(ACAD.key)) || {});
 } catch {}
 S.ui = { ...DEF.ui, ...S.ui };
-const save = () => {
-  try {
-    localStorage.setItem('pyacad-dev1', JSON.stringify(S));
-    save.ko = false;
-  } catch {
-    if (!save.ko) toast('⚠️ Progression non enregistrée : ton navigateur bloque ou a rempli le stockage');
-    save.ko = true;
-  }
-};
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // ---------- détail de l'XP (clic sur le niveau) ----------
 const XP_WAYS = [
   ['🎓', 'Valider une leçon (toute sa pratique juste)', '+15'],
@@ -74,28 +49,11 @@ const XP_WAYS = [
   ['📝', 'Examen blanc pratique', 'jusqu’à +40'],
 ];
 
-
-
-
-
-
-
-
-
-
-
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyUI());
-
-
-
-
-
 
 // ---------- coloration syntaxique Python ----------
 const HL =
   /(#.*)|([fFrRbB]?(?:"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'))|\b(def|return|if|elif|else|for|while|in|not|and|or|is|import|from|as|class|try|except|finally|raise|with|pass|break|continue|lambda|None|True|False|global|yield|del|assert)\b|\b(print|len|range|input|int|str|float|list|dict|set|tuple|type|sorted|enumerate|zip|sum|min|max|abs|round|open|isinstance|bool|super|self|map)\b|\b(\d+(?:\.\d+)?)\b/g;
-
-
 
 function code(src, o = {}) {
   const i = CODES.push(src) - 1;
@@ -112,94 +70,8 @@ function code(src, o = {}) {
   return `<div class="code"><div class="code-h"><span>🐍 Python</span><span class="code-btns">${btns}</span></div><pre>${hl(src)}</pre>${out}<div class="out live" hidden></div></div>`;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
 // ---------- routeur ----------
-const methodes = () => methodesView({ cartes: '#/cartes', quiz: '#/quiz', examen: '#/examen', erreurs: '#/quiz/erreurs', labo: '#/labo' });
 const VIEWS = { home, dev1, cours, cartes, quiz, labo, examen, erreurs, prof, reglages, methodes };
-function render() {
-  const [r, arg] = location.hash.replace(/^#\/?/, '').split('/');
-  const name = VIEWS[r] ? r : 'home';
-  CODES.length = 0;
-  const v = $('#view');
-  v.innerHTML =
-    VIEWS[name](arg ? decodeURIComponent(arg) : undefined) +
-    '<footer class="site-foot"><a href="../confidentialite.html">Confidentialité</a> · Aucun cookie, ta progression reste dans ton navigateur</footer>';
-  [...v.children].forEach((c, i) => c.style.setProperty('--i', Math.min(i, 10)));
-  v.classList.remove('enter');
-  void v.offsetWidth;
-  v.classList.add('enter');
-  document
-    .querySelectorAll('nav [data-r]')
-    .forEach(a => {
-      a.classList.toggle('on', a.dataset.r === name);
-      a.setAttribute('aria-current', a.dataset.r === name ? 'page' : 'false');
-    });
-  $('.more').classList.toggle(
-    'on',
-    ['dev1', 'labo', 'examen', 'erreurs', 'prof', 'reglages', 'methodes'].includes(name),
-  );
-  document.body.dataset.route = name;
-  if (name !== 'examen') ED = ED === 'exam' ? null : ED;
-  toggleMore(false);
-  window.scrollTo(0, 0);
-  VIEWS[name].after?.(arg);
-  checkBadges();
-}
-
-
-function nextStep() {
-  const due = dueCount();
-  if (due)
-    return {
-      t: `Révise tes ${due} carte${due > 1 ? 's' : ''} du jour`,
-      d: 'La répétition espacée fixe les notions dans ta mémoire à long terme.',
-      h: '#/cartes',
-      b: 'Réviser',
-    };
-  if (S.errs.length)
-    return {
-      t: 'Retravaille tes erreurs de quiz',
-      d: `${S.errs.length} question${S.errs.length > 1 ? 's' : ''} ratée${S.errs.length > 1 ? 's' : ''} t’attend${S.errs.length > 1 ? 'ent' : ''}. Une erreur comprise, c’est une notion gagnée.`,
-      h: '#/quiz/erreurs',
-      b: 'Corriger',
-    };
-  const fr = fragIds().length,
-    fo = fragOk();
-  if (fo < fr)
-    return {
-      t: 'Travaille tes points fragiles',
-      d: `${fo}/${fr} questions réussies sur les notions les plus souvent ratées (print/return, range, slicing, exceptions…).`,
-      h: '#/quiz/fragiles',
-      b: 'S’entraîner',
-    };
-  const m = MODULES.find(x => !S.read[x.id]);
-  if (m)
-    return {
-      t: `Leçon : ${m.icon} ${m.title}`,
-      d: 'Lis, prédis les sorties des exemples, puis teste-toi avec le rappel actif.',
-      h: `#/cours/${m.id}`,
-      b: 'Commencer',
-    };
-  const weak = [...MODULES].sort((a, b) => mastery(a.id) - mastery(b.id))[0];
-  return {
-    t: `Renforce : ${weak.title}`,
-    d: `C’est ton chapitre le plus fragile (${mastery(weak.id)} %).`,
-    h: `#/quiz/${weak.id}`,
-    b: 'Quiz',
-  };
-}
-
 function home() {
   const st = streak(),
     n = nextStep(),
@@ -240,31 +112,6 @@ home.after = () => {
 function bestExam() {
   const t = Object.values(S.exams).flatMap(x => x.tries || []);
   return t.length ? `Meilleure note : ${Math.max(...t.map(x => x.score))}/20` : 'Pas encore tenté';
-}
-function planCard() {
-  if (!S.examDate)
-    return `<div class="card plan"><div><p class="eyebrow muted">📅 Planning</p><h2 class="h3">Quand a lieu ton examen ?</h2><p class="muted small">Indique la date : le site te propose un plan de révision jusqu’au jour J.</p></div><input type="date" aria-label="Date de l’examen" onchange="S.examDate=this.value;save();render()"></div>`;
-  const j = Math.round((new Date(S.examDate + 'T00:00') - new Date(today() + 'T00:00')) / 864e5);
-  if (j < 0) return '';
-  const left = MODULES.filter(m => !S.read[m.id]).length,
-    perDay = Math.ceil(left / Math.max(1, j - 3));
-  const items = [];
-  if (dueCount())
-    items.push(`🃏 Réviser tes ${dueCount()} carte${dueCount() > 1 ? 's' : ''} du jour`);
-  if (left && j > 0)
-    items.push(
-      `📚 ${perDay} leçon${perDay > 1 ? 's' : ''} aujourd’hui (${left} restante${left > 1 ? 's' : ''}, à finir 3 jours avant)`,
-    );
-  if (S.errs.length)
-    items.push(`🐞 Retravailler ${S.errs.length} erreur${S.errs.length > 1 ? 's' : ''} de quiz`);
-  items.push(
-    j <= 7
-      ? '📝 Un examen blanc pratique en conditions réelles'
-      : '📝 Un examen blanc pratique cette semaine',
-  );
-  if (j <= 1) items.push('😴 Révision légère et une vraie nuit de sommeil');
-  return `<div class="card plan"><div class="countdown"><b>${j === 0 ? 'Jour J' : 'J-' + j}</b><small>${new Date(S.examDate + 'T00:00').toLocaleDateString('fr-BE', { day: 'numeric', month: 'long' })}</small></div>
-    <div><p class="eyebrow muted">📅 Plan d’aujourd’hui</p><ul class="plan-list">${items.map(i => `<li>${i}</li>`).join('')}</ul></div></div>`;
 }
 const BADGES = [
   ['🌱', 'Premier pas', 'Terminer une leçon', () => Object.keys(S.read).length >= 1],
@@ -309,7 +156,6 @@ const BADGES = [
   ],
 ];
 
-
 // ---------- programme DEV1 (d'après la fiche de révision de l'élève) ----------
 function dev1() {
   const fr = fragIds(),
@@ -332,22 +178,6 @@ function dev1() {
 }
 
 // ---------- cours ----------
-function cours(id) {
-  const m = modOf(id);
-  if (!m)
-    return `<h1>📚 Cours</h1><p class="muted">Le cours DEV1 découpé en ${MODULES.length} leçons, dans l’ordre des chapitres et des TD. <a href="#/dev1">Voir la carte du cours →</a></p>
-    <div class="grid">${MODULES.map(
-      (
-        x,
-        i,
-      ) => `<a class="card mod" href="#/cours/${x.id}"><div class="mod-top"><span class="mod-ico">${x.icon}</span><span class="chip">${x.ch}</span></div>
-      <h2 class="h3">${i + 1}. ${x.title}</h2><p class="muted small">${x.desc}</p><small class="muted">${x.td}</small><span class="bar"><span style="width:${mastery(x.id)}%"></span></span>
-      ${masteryLine(x.id)}</a>`,
-    ).join('')}</div>`;
-  lessonCheck(m.id);
-  return lessonHTML(m);
-}
-
 cours.after = () => {
   vizInit();
   if (PRAT) {
@@ -356,15 +186,7 @@ cours.after = () => {
   }
 };
 
-
-
-
 cartes.after = () => fcShow();
-
-
-
-
-
 
 function quiz(arg) {
   const all = QUIZ.map((_, i) => i);
@@ -543,10 +365,6 @@ function qEnd() {
   if (pct >= 80) celebrate(null, 140);
 }
 
-
-
-
-
 function labo(id) {
   HINT = 0;
   if (id === 'libre') {
@@ -575,9 +393,6 @@ function labo(id) {
     <div id="hints"></div><button class="btn ghost sm" id="hintBtn" onclick="nextHint()">Afficher l’indice 1</button></div>`;
 }
 
-
-
-
 async function edCheck() {
   const e = EXOS.find(x => x.id === ED),
     con = $('#console');
@@ -600,8 +415,6 @@ async function edCheck() {
   } else showRes(con, r);
 }
 
-
-
 // ---------- erreurs fréquentes ----------
 function erreurs() {
   return `<h1>🐞 Erreurs fréquentes</h1>
@@ -621,45 +434,8 @@ erreurs.after = id => {
   }
 };
 
-
-
-
 const T = { mode: 'work', left: dur('work'), end: 0, run: false, cyc: 0 };
 
-
-
-
-
-
-
-
-
-
-function drawTimer() {
-  const t = fmt(T.left),
-    idle = !T.run && T.mode === 'work' && T.left === dur('work');
-  document.querySelectorAll('.mini-timer').forEach(e => {
-    e.hidden = idle;
-    e.textContent = `${T.mode === 'work' ? '🍅' : '☕'} ${t}`;
-    e.classList.toggle('paused', !T.run);
-  });
-  document.title = T.run ? `${t} · PyAcadémie` : 'PyAcadémie';
-  $('#pomo')?.classList.toggle('running', T.run);
-  const p = $('#ptime');
-  if (!p) return;
-  p.textContent = t;
-  $('#pmode').textContent = PL[T.mode];
-  $('#pbtn').textContent = T.run
-    ? '⏸ Pause'
-    : T.left < dur(T.mode)
-      ? '▶ Reprendre'
-      : '▶ Démarrer';
-  const C = 2 * Math.PI * 108,
-    r = $('#rfg');
-  r.style.strokeDasharray = C;
-  r.style.strokeDashoffset = C * (1 - T.left / dur(T.mode));
-  r.dataset.mode = T.mode;
-}
 setInterval(() => {
   if (T.run) {
     T.left = Math.max(0, Math.ceil((T.end - Date.now()) / 1000));
@@ -690,14 +466,6 @@ setInterval(() => {
 
  
 
-
-
-
-
-
-
-
-
 examen.after = () => {
   if (EX && $('.exam-grid')) {
     exTab(EX.tab);
@@ -705,60 +473,7 @@ examen.after = () => {
   }
 };
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-function exportData() {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(
-    new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' }),
-  );
-  a.download = `pyacademie-progression-${today()}.json`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-}
-
-function resetData() {
-  if (
-    !confirm(
-      'Effacer toute ta progression sur cet appareil ? C’est irréversible (pense à l’exporter avant).',
-    )
-  )
-    return;
-  try {
-    localStorage.removeItem('pyacad-dev1');
-  } catch {}
-  location.hash = '';
-  location.reload();
-}
-
-
-
-
-
-
 prof.after = () => chatRender();
-
-
-
-
-
-
 
 // ---------- clavier global + démarrage ----------
 document.addEventListener('keydown', e => {
@@ -789,8 +504,6 @@ document.addEventListener('keydown', e => {
 });
 
  
-
-
 
 const dock = $('.dock');
 if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
