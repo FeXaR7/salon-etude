@@ -474,12 +474,12 @@ html {
   transform: scale(0.98);
 }
 
-/* iOS zoome sur un champ dont le texte fait moins de 16 px */
+/* iOS zoome sur un champ dont le texte fait moins de 16 px ; !important car les feuilles des académies (chargées après) fixent leurs champs */
 @media (pointer: coarse) {
   input:where(:not([type="checkbox"], [type="radio"], [type="range"])),
   select,
   textarea {
-    font-size: max(16px, 1em);
+    font-size: max(16px, 1em) !important;
   }
 }
 
