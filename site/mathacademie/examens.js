@@ -395,7 +395,7 @@ function genSets(r) {
       { label: `Écrire C ${op} D sous forme d’intervalle(s) disjoint(s).`, kind: 'int', ans: U, lo, hi, show: fmtU(U), pts: 1, ph: '[a, b[ ∪ …' },
       { label: 'Écrire C Δ D sous forme d’intervalle(s) disjoint(s).', kind: 'int', ans: X, lo, hi, show: fmtU(X), pts: 1, ph: '[a, b[ ∪ …' },
     ],
-    model: `<p>B contient les entiers dont le reste par ${m} vaut ${k} : dans A, ce sont ${B.join(', ')}. On les retire.</p><p>Dessine C et D sur une droite. C Δ D = (C ∪ D) ∖ (C ∩ D) : les bornes de C ∩ D changent de crochet.</p>`,
+    model: `<p>B contient les entiers dont le reste par ${m} vaut ${k} : dans A, ce sont ${B.join(', ')}. On les retire.</p><p>Dessine C = ${fmtI(C)} et D = ${fmtI(D)} sur une droite. Leur partie commune est C ∩ D = ${op === '∩' ? `<b>${fmtU(U)}</b>` : fmtU(fromMember(x => inI(C, x) && inI(D, x), lo, hi))}.</p>${op === '∪' ? `<p>C ∪ D = <b>${fmtU(U)}</b> : tout ce qui est dans C ou dans D.</p>` : ''}<p>C Δ D = (C ∪ D) ∖ (C ∩ D) = <b>${fmtU(X)}</b> : on retire la partie commune, donc chacune de ses bornes change de crochet : incluse dans C ∩ D, elle devient exclue ; exclue, elle devient incluse.</p>`,
   };
 }
 
@@ -424,7 +424,9 @@ function genRec(r) {
       pts: 0.5,
       inline: true,
     })),
-    model: [1, 2, 3, 4]
+    model:
+      `<p>On part de ${nm}(0) = ${neg(a0)}, puis on applique la règle avec n = 1, 2, 3, 4 : chaque valeur se calcule à partir de la précédente.</p>` +
+      [1, 2, 3, 4]
       .map(n => `<p class="mono">${nm}(${n}) = ${b === -1 ? '−' : b === 1 ? '' : neg(b) + '·'}(${neg(v[n - 1])}) ${s > 0 ? '+' : '−'} ${c === 1 ? '' : c + '·'}${n}${e === 2 ? '²' : ''} = ${neg(v[n])}</p>`)
       .join(''),
   };
@@ -455,7 +457,7 @@ function genLogic(r) {
     model: c
       .map(f => {
         const ce = counterEx(T, f);
-        return `<p><span class="mono">${f}</span> : ${ce ? `<span class="bad-t">non</span>, contre-exemple ${envStr(ce)}` : '<span class="good-t">équivalente</span>'}</p>`;
+        return `<p><span class="mono">${f}</span> : ${ce ? `<span class="bad-t">non</span>. Contre-exemple ${envStr(ce)} : ${T} vaut ${logic(T).f(ce) ? 'V' : 'F'}, mais ${f} vaut ${logic(f).f(ce) ? 'V' : 'F'}.` : '<span class="good-t">équivalente</span> : même valeur sur toutes les lignes de la table de vérité.'}</p>`;
       })
       .join('') + '<p class="muted small">Justifie avec une table de vérité complète, ou avec des règles (p ⇒ q ≡ ¬p ∨ q, De Morgan, contraposée).</p>',
   };
