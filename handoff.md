@@ -3,9 +3,9 @@
 ## 1. Objectif
 Le Salon d'étude est un site statique qui regroupe un hub, PyAcadémie, ExpAcadémie et MathAcadémie. Il est servi par `server.py` et doit respecter « le plus possible » le prompt qualité (sécurité, RGPD, accessibilité, performance, SEO, CI). « Terminé » veut dire : CI verte sur `main`, cases applicables cochées dans `CHECKLIST.md`, et aucun serveur local laissé ouvert.
 
-## 2. État actuel (dernière action : 2026-12-14 16:46 +01:00, commit `e880089`)
+## 2. État actuel (dernière action : 2026-12-16 14:26 +01:00, commit `a5e2ed3`)
 - **Fonctionne :**
-  - CI GitHub Actions verte sur `e880089` ; Lighthouse mesure aussi `mathacademie/` (lint ruff, `node --check`, pip-audit, 30 tests unittest + Playwright, Lighthouse avec accessibilité à 100) ;
+  - CI GitHub Actions verte sur `a5e2ed3` ; Lighthouse mesure aussi `mathacademie/` (lint ruff, `node --check`, pip-audit, 30 tests unittest + Playwright, Lighthouse avec accessibilité à 100) ;
   - `main` est synchronisé avec `origin/main` ;
   - aucun processus n'écoute sur les ports 8300 ni 8301.
 - **Partiel, assumé :**
@@ -78,6 +78,7 @@ git diff 1d3c9a7~1 4f839a3 --stat
 - `1dd943f` : autres pages migrées. Réglages (`aria-pressed`, pastilles de 44 px, import au clavier), recherche commune `filtrer()` et message `#rien` dans `commun/methodes.js` (méthodes, pièges, formulaire), pièges sans débordement, minuteur mobile à la place des flammes, export Math nommé `mathacademie-progression-…`, page Confidentialité (trois académies, liens visibles, tableau lisible sur mobile).
 - `4a230f2`, `a13a37a`, `cf24c8d` : phase 4. Classement : « Chargement », « injoignable » ou vide. Python : un chargement coupé peut être relancé. Prof IA : 429 expliqué, question remise dans le champ, formulaire visible au-dessus du dock. `save()` prévient si le stockage est bloqué, `copier()` si la copie est refusée, `<noscript>` sur les pages JS. Puces et titres longs passent à la ligne. Tests : trois largeurs, pannes, sans JavaScript.
 - `e880089` : retouches tactiles. Les `:hover` sont dans `@media (hover: hover) and (pointer: fine)` (écrire les nouveaux au même endroit), `vh` devient `dvh`, réponse à l’appui, pas d’éclair gris, champs à 16 px au moins au doigt. Non essayé sur un vrai téléphone.
+- `a5e2ed3` : icônes maison bicolores. `commun/icones.js` (99 symboles SVG, 111 emojis) remplace les emojis à l’affichage, données inchangées ; rien dans code, pre, champs, listes. Ajouter un emoji : lui donner un symbole dans `P` et une entrée dans `E`, sinon il reste affiché tel quel. Styles `.ic` en fin de `design.css`. ✓ ✗ ☐ ➜ ☰ restent du texte (choix de l’utilisateur).
 
 ## 5. Tentatives échouées (ne pas refaire)
 - **`import anthropic` au démarrage du serveur :** il prenait plus de 15 s et faisait planter le lancement chez un ami (« anthropic » manquant). L'import n'a lieu que si une clé est définie.
