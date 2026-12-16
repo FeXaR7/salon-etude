@@ -482,3 +482,52 @@ html {
     font-size: max(16px, 1em);
   }
 }
+
+/* icônes maison (commun/icones.js) : trait de la couleur du texte, forme pâle de la même couleur */
+.ic {
+  width: 1.2em;
+  height: 1.2em;
+  flex: none;
+  vertical-align: -0.22em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  --icf: color-mix(in srgb, currentColor 22%, transparent);
+}
+
+.ic .d {
+  fill: var(--icf);
+}
+
+.ic-good { color: var(--good); }
+.ic-bad { color: var(--bad); }
+.ic-warn { color: var(--warn); }
+.ic-fire { color: #e8590c; }
+.ic-info { color: var(--accent-text); }
+.ic-gold { color: #c08a00; }
+.ic-silver { color: #8a94a6; }
+.ic-bronze { color: #b06a32; }
+.ic-pale { color: var(--muted, #8a8a8e); --icf: transparent; }
+.ic-dark { color: var(--text); --icf: currentColor; }
+
+/* grandes icônes de navigation et de cartes : pastille teintée, couleur de l'académie */
+:where(.di i, .mod-ico, .stat .ico, .pi-ico, .hub-card .ico, main .ico):has(> .ic:only-child) {
+  display: inline-grid;
+  place-items: center;
+  color: var(--accent-text);
+}
+
+:where(.mod-ico, .stat .ico, .pi-ico, main .ico):has(> .ic:only-child) {
+  width: 1.9em;
+  height: 1.9em;
+  border-radius: 0.55em;
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+}
+
+:where(.mod-ico, .stat .ico, .pi-ico, main .ico) > .ic:only-child {
+  width: 1.15em;
+  height: 1.15em;
+}
+
