@@ -330,7 +330,10 @@ function qCheck() {
   r.last = ok;
   S.quiz[id] = r;
   S.errs = S.errs.filter(x => x !== id);
-  if (!ok) S.errs.push(id);
+  if (!ok) {
+    S.errs.push(id);
+    addSimilar(q);
+  }
   if (ok) gain(5, 'bonne réponse au quiz');
   save();
   if (ok) lessonCheck(q.m);

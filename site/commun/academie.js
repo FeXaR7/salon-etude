@@ -1494,3 +1494,16 @@ function resetData() {
   location.hash = '';
   location.reload();
 }
+
+// Après une erreur : glisse un peu plus loin une autre question du même chapitre et du même type
+// (jamais une question déjà posée dans ce quiz). Rien en examen blanc.
+function addSimilar(q) {
+  if (QZ.mode === 'exam') return;
+  const used = new Set(QZ.ids),
+    pool = QUIZ.map((_, i) => i).filter(i => !used.has(i) && QUIZ[i].m === q.m),
+    same = pool.filter(i => QUIZ[i].t === q.t),
+    from = same.length ? same : pool;
+  if (!from.length) return;
+  QZ.ids.splice(Math.min(QZ.pos + 3, QZ.ids.length), 0, from[Math.floor(Math.random() * from.length)]);
+  toast('🔁 Une question du même type arrive un peu plus loin');
+}
