@@ -3377,3 +3377,18 @@ html {
 html:has(.exam-bar) {
   scroll-padding-top: 190px;
 }
+
+/* QRM : explication de chaque proposition sous la correction */
+.opt-why {
+  margin: 0.2em 0 0.6em;
+  padding-left: 1.1em;
+  list-style: none;
+}
+.opt-why li {
+  margin: 0.35em 0;
+  font-weight: 600;
+}
+.opt-why li span {
+  color: var(--text);
+  font-weight: 400;
+}

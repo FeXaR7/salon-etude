@@ -437,9 +437,21 @@ function qCheck() {
     ? q.t === 'cmd' && isMod(q) && euclidRest(typed) != null && calcAns(typed) !== euclidRest(typed)
       ? `Ta division est juste. À l’examen, termine par la réponse demandée : <b>${esc(q.q.replace(/^Que vaut |\s*\?$/g, ''))} = ${q.ok[0]}</b>.`
       : ''
-    : qWhy(q, typed);
+    : q.t === 'qrm' && q.w
+      ? ''
+      : qWhy(q, typed);
+  // QRM : l'explication de chaque proposition, que la réponse soit juste ou non
+  const each =
+    q.t === 'qrm' && q.w
+      ? `<p><b>Chaque proposition :</b></p><ul class="opt-why">${q.c
+          .map((x, k) => {
+            const miss = good.has(k) !== QZ.sel.has(k);
+            return `<li class="${good.has(k) ? 'good-t' : 'bad-t'}">${good.has(k) ? '✓' : '✗'} « ${md(x)} »${miss ? ` <b>(${QZ.sel.has(k) ? 'cochée à tort' : 'oubliée'})</b>` : ''} : <span>${md(q.w[k])}</span></li>`;
+          })
+          .join('')}</ul>`
+      : '';
   $('#qfb').innerHTML =
-    `<div class="fb ${ok ? 'ok' : 'ko'}"><b>${ok ? '✓ Correct.' : '✗ Incorrect.'}</b>${why ? `<div class="why">💡 ${why}</div>` : ''}${q.t === 'cmd' && !ok ? `<p>Réponse attendue : <code>${esc(q.ok[0])}</code></p>` : ''}<p>${ok ? '' : '<b>Explication : </b>'}${md(q.e)}</p>${ok ? '' : '<p class="small muted">Avant de continuer : à quel endroit ton raisonnement a-t-il dévié ? La question est ajoutée à « Mes erreurs ».</p>'}</div>`;
+    `<div class="fb ${ok ? 'ok' : 'ko'}"><b>${ok ? '✓ Correct.' : '✗ Incorrect.'}</b>${why ? `<div class="why">💡 ${why}</div>` : ''}${q.t === 'cmd' && !ok ? `<p>Réponse attendue : <code>${esc(q.ok[0])}</code></p>` : ''}${each}<p>${ok ? '' : '<b>Explication : </b>'}${md(q.e)}</p>${ok ? '' : '<p class="small muted">Avant de continuer : à quel endroit ton raisonnement a-t-il dévié ? La question est ajoutée à « Mes erreurs ».</p>'}</div>`;
   $('#qbtn').textContent = QZ.pos + 1 < QZ.ids.length ? 'Question suivante →' : 'Voir le bilan';
   updateChrome();
 }
