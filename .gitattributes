@@ -1,0 +1,4 @@
+# Fins de ligne LF dans le dépôt ; le .bat garde CRLF, sinon cmd.exe le lit mal.
+* text=auto
+*.bat text eol=crlf
+*.woff2 binary

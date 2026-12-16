@@ -1,6 +1,7 @@
 # Salon d'étude : l'ouvrir en local et le mettre en ligne
 
-Le salon contient **PyAcadémie** (`site/pyacademie`) et **ExpAcadémie** (`site/expacademie`).
+Le salon contient **PyAcadémie** (`site/pyacademie`), **ExpAcadémie** (`site/expacademie`)
+et **MathAcadémie** (`site/mathacademie`).
 Tout le site est **statique** : seul le dossier `site` est à publier. Python s'exécute dans le navigateur (Pyodide)
 et la progression de chaque personne reste dans son propre navigateur. Seul le Prof IA a besoin de `server.py`.
 

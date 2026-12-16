@@ -53,14 +53,33 @@ Le Prof IA est optionnel : il n'apparaît que si le paquet `anthropic` est insta
 ## Organisation des fichiers
 
 ```
-site/
-  index.html, salon.css   l'accueil du salon
-  commun/                 ce qui est partagé : leçons, blurting, classement
-  pyacademie/             l'académie Python
-  expacademie/            l'académie Linux
-  mathacademie/           l'académie de mathématiques
-server.py                 petit serveur local (classement, lien public)
+site/                      tout ce qui est publié (site statique, aucune compilation)
+  index.html, salon.css    l'accueil du salon
+  confidentialite.html     mentions légales et vie privée
+  commun/                  partagé par les trois académies
+    academie.js            le cœur de l'application (état, vues, quiz, cartes, minuteur…)
+    lecon.js, lecon.css    le lecteur de leçons et le blurting
+    rang.js                le classement
+    methodes.js            la page « Méthodes de travail »
+    icones.js              les icônes (remplacent les emojis à l'affichage)
+    design.css             tokens et composants du design
+  pyacademie/              une académie : index.html, style.css, son contenu
+  expacademie/             (data.js, lecons.js…) et app.js, qui ne garde que
+  mathacademie/            ce qui lui est propre, réglé par l'objet ACAD
+server.py                  serveur local : fichiers, classement, Prof IA, lien public
+prompt.md                  consigne du Prof IA, lue par server.py
+tests/                     tests du serveur et tests dans un vrai navigateur
+docs/                      partage, checklist de validation, modèle de nouvelle académie
 ```
+
+Chaque académie charge, dans l'ordre : son contenu (`data.js`, `lecons.js`…), `../commun/academie.js`
+(le code commun), puis son `app.js`. Pour corriger un comportement partagé, modifie
+`commun/academie.js` une seule fois ; pour un texte propre à une matière, modifie `ACAD`
+dans l'`app.js` concerné. Après chaque modification, augmente le `?v=` du fichier dans
+le `index.html` pour que les navigateurs rechargent la nouvelle version.
+
+Pour partager le salon, voir [docs/METTRE-EN-LIGNE.md](docs/METTRE-EN-LIGNE.md).
+Pour créer une nouvelle académie, voir [docs/prompt-salle-etude.txt](docs/prompt-salle-etude.txt).
 
 ## Sécurité et vie privée
 
@@ -83,4 +102,4 @@ python -m unittest discover tests -v
 Ils sont aussi lancés automatiquement sur GitHub à chaque envoi (onglet **Actions**), avec
 le lint, l’audit des dépendances, les tests dans un vrai navigateur et une mesure Lighthouse.
 
-La liste complète de ce qui est vérifié est dans [CHECKLIST.md](CHECKLIST.md).
+La liste complète de ce qui est vérifié est dans [CHECKLIST.md](docs/CHECKLIST.md).

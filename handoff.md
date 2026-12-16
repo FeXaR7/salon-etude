@@ -27,6 +27,8 @@ Racine : le dossier cloné `salon-etude\` (chemins ci-dessous relatifs).
 | `site\commun\lecon.js`, `lecon.css` | Moteur partagé (`codeKeys`, `lessonNextBtn`, `KBD_HELP`). |
 | `site\commun\rang.js` | Classement partagé + bandeau « C'est à MC de gérer, mon bro. » si `/api/status` ne répond plus (vérif toutes les 5 s). Chargé par les 3 pages (`?v=3`). |
 | `site\commun\methodes.js` | Page « Méthodes d’étude » (`#/methodes`) des deux académies : 100 méthodes en 7 catégories, recherche, tirage au hasard, liens vers cartes/quiz/examens. Textes reformulés à partir d’un guide PDF de l’utilisateur. Chargée aussi par MathAcadémie. |
+| `site\commun\academie.js` | Code commun aux trois académies (≈ 1 500 lignes : état, vues, quiz, cartes, minuteur, planning, sauvegarde). Chargé avant chaque `app.js`, ne contient que des déclarations. Les différences entre académies passent par l’objet `ACAD` en tête de chaque `app.js` (clé de stockage, nom, textes). Corriger ici une fois, pas trois. |
+| `site\commun\icones.js` | Icônes SVG bicolores ; remplace les emojis à l’affichage. |
 | `site\commun\design.css` | Design System : tokens et composants communs. Chargé avant la feuille propre à chaque page : accueil, confidentialité et les trois académies. Exemples dans `design.html` (même dossier). |
 | `tests\contraste.js` | Contrôle évalué dans une page : contraste AA et cibles de 44 px. Utilisé par `test_design_system`. |
 | `site\mathacademie\` | MathAcadémie (MAT1, mathématiques discrètes) : copie adaptée d’ExpAcadémie. `data.js` (5 chapitres, cartes, quiz, pièges, programme), `lecons.js` (schémas : table de vérité, Venn, coloration, Pascal, dominos), `examens.js` (générateurs aléatoires + examen blanc 7 questions /30, 3 h ; calcul exact BigInt, parseur logique, intervalles), `labo.js` (exercices générés + outils), `app.js` (textes MAT1, réponses à taper comparées par valeur). Stockage local : `mathacad-mat1`. |
@@ -38,8 +40,10 @@ Racine : le dossier cloné `salon-etude\` (chemins ci-dessous relatifs).
 | `tests\lighthouse_resume.py` | Résumé Lighthouse pour la CI. |
 | `.github\workflows\tests.yml` | CI : lint, audit, tests et Lighthouse. Dependabot est configuré à côté, dans `.github\dependabot.yml`. |
 | `ruff.toml`, `requirements-prof.txt` | Règles de lint ; dépendance facultative `anthropic`. |
-| `CHECKLIST.md` | Checklist de validation, point par point. |
-| `README.md`, `METTRE-EN-LIGNE.md` | Doc de lancement et de partage. |
+| `docs\CHECKLIST.md` | Checklist de validation, point par point. |
+| `README.md`, `docs\METTRE-EN-LIGNE.md` | Doc de lancement, structure du dépôt et partage. |
+| `docs\prompt-salle-etude.txt` | Modèle de consigne pour créer une nouvelle académie. |
+| `.editorconfig`, `.gitattributes` | Mise en forme commune (UTF-8, LF, 2 espaces ; CRLF pour le `.bat`). |
 | `classement.json` | Données locales des pseudos. **Ignoré par git**, ne jamais le versionner. |
 
 ## 4. Changements effectués
