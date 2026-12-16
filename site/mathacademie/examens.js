@@ -62,7 +62,7 @@ function diagNum(typed, exp, isMod = false) {
   if (!t) return 'Tu n’as rien répondu.';
   const segs = conclOf(t).split(/[=≡]/).map(x => [x.trim(), calc(x)]).filter(([x]) => x);
   const vals = segs.filter(([, v]) => v != null);
-  if (!vals.length) return 'Je n’arrive pas à lire ton écriture comme un nombre. Termine par « = » suivi du résultat (ex. … = 42) ; les lettres et les unités ne sont pas comprises.';
+  if (!vals.length) return 'Ta réponse doit être un <b>nombre</b>, par exemple 42. Les lettres (a, b, x…) et les unités ne sont pas lues : la question attend le résultat chiffré, pas une expression. Tu peux montrer ton calcul si tu finis par le résultat, par exemple <code>5 · 4 / 2 = 10</code>.';
   for (let k = 1; k < vals.length; k++)
     if (vals[k][1] !== vals[k - 1][1])
       return `Ton calcul se casse entre « ${esc(vals[k - 1][0])} » (= ${big(vals[k - 1][1])}) et « ${esc(vals[k][0])} » (= ${big(vals[k][1])}) : ces deux morceaux n’ont pas la même valeur. Reprends cette étape.`;
