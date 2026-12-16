@@ -1,9 +1,9 @@
 # Handoff — Salon d'étude
 
 ## 1. Objectif
-Le Salon d'étude est un site statique qui regroupe un hub, PyAcadémie, ExpAcadémie et MathAcadémie. Il est servi par `server.py` et doit respecter « le plus possible » le prompt qualité (sécurité, RGPD, accessibilité, performance, SEO, CI). « Terminé » veut dire : CI verte sur `main`, cases applicables cochées dans `CHECKLIST.md`, et aucun serveur local laissé ouvert.
+Le Salon d'étude est un site statique qui regroupe un hub, PyAcadémie, ExpAcadémie et MathAcadémie. Il est servi par `server.py` et doit respecter « le plus possible » le prompt qualité (sécurité, RGPD, accessibilité, performance, SEO, CI). « Terminé » veut dire : CI verte sur `76f412d`, cases applicables cochées dans `CHECKLIST.md`, et aucun serveur local laissé ouvert.
 
-## 2. État actuel (dernière action : 2026-12-16 14:49 +01:00, commit `d6a3739`)
+## 2. État actuel (dernière action : 2026-12-16 15:50 +01:00, commit `76f412d`)
 - **Fonctionne :**
   - CI GitHub Actions verte sur `d6a3739` ; Lighthouse mesure aussi `mathacademie/` (lint ruff, `node --check`, pip-audit, 30 tests unittest + Playwright, Lighthouse avec accessibilité à 100) ;
   - `main` est synchronisé avec `origin/main` ;
@@ -87,6 +87,7 @@ git diff 1d3c9a7~1 4f839a3 --stat
 - `121c7db` : code commun, étape 2. `save`, `render`, `cours`, `nextStep`, `planCard`, `drawTimer`, `exportData`, `resetData`, `methodes` deviennent communs, réglés par l’objet `ACAD` en tête de chaque `app.js`. Clés localStorage inchangées. Restent propres à chaque académie : quiz, examens, labo, badges, accueil, programme (différences réelles).
 - `6f454ed` : rangement. `docs/` (checklist, mise en ligne, modèle de nouvelle académie), `.editorconfig`, `.gitattributes`, README avec la structure du code.
 - `d6a3739` : test mobile (375 px, tactile émulé) des 3 académies et de l’accueil : aucun débordement, aucune erreur. Seul défaut : le champ de réponse à taper (`#cmdIn`) en 15 px faisait zoomer iOS ; la règle 16 px de `design.css` passe en `!important`.
+- `76f412d` : MathAcadémie, les 22 questions « tape ta réponse » (`data.js`) reformulées pour un élève (ce qu’il faut taper) et corrections pas à pas (méthode, calcul, sens). Message `diagNum` (`examens.js`) : « un nombre est attendu, pas une expression ». Réponses acceptées (`ok`) inchangées.
 
 ## 5. Tentatives échouées (ne pas refaire)
 - **`import anthropic` au démarrage du serveur :** il prenait plus de 15 s et faisait planter le lancement chez un ami (« anthropic » manquant). L'import n'a lieu que si une clé est définie.
